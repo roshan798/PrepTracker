@@ -1,8 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import { AppState, Action, Roadmap } from '../types';
-import { debounce } from '../utils';
 import { DATA_VERSION } from '@/data/data';
 import { getInitialState, reducer } from './reducer';
 import { STORAGE_KEY, VERSION_KEY, mergePredefinedWithSaved } from './helpers';
@@ -24,39 +23,50 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // ── 1. Load & merge on mount ────────────────────────────────────────────────
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const storedVersion = Number(localStorage.getItem(VERSION_KEY) ?? 0);
+    let cancelled = false;
 
-      if (stored) {
-        const parsed = JSON.parse(stored) as AppState;
+    queueMicrotask(() => {
+      if (cancelled) return;
 
-        if (storedVersion < DATA_VERSION) {
-          // Stale data — merge fresh structure with saved progress
-          console.debug(`[PrepTracker] Merging data v${storedVersion} → v${DATA_VERSION}`);
-          const mergedRoadmaps = mergePredefinedWithSaved(parsed.roadmaps);
-          const mergedState = { ...parsed, roadmaps: mergedRoadmaps };
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        const storedVersion = Number(localStorage.getItem(VERSION_KEY) ?? 0);
 
-          // Write merged state immediately — don't rely on debounced save
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedState));
-          localStorage.setItem(VERSION_KEY, String(DATA_VERSION));
+        if (stored) {
+          const parsed = JSON.parse(stored) as AppState;
 
-          dispatch({ type: 'LOAD_STATE', payload: mergedState });
+          if (storedVersion < DATA_VERSION) {
+            // Stale data — merge fresh structure with saved progress
+            console.debug(`[PrepTracker] Merging data v${storedVersion} → v${DATA_VERSION}`);
+            const mergedRoadmaps = mergePredefinedWithSaved(parsed.roadmaps);
+            const mergedState = { ...parsed, roadmaps: mergedRoadmaps };
+
+            // Write merged state immediately — don't rely on debounced save
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedState));
+            localStorage.setItem(VERSION_KEY, String(DATA_VERSION));
+
+            rawDispatch({ type: 'LOAD_STATE', payload: mergedState });
+          } else {
+            rawDispatch({ type: 'LOAD_STATE', payload: parsed });
+          }
         } else {
-          dispatch({ type: 'LOAD_STATE', payload: parsed });
+          // First-ever load — stamp version
+          localStorage.setItem(VERSION_KEY, String(DATA_VERSION));
         }
-      } else {
-        // First-ever load — stamp version
-        localStorage.setItem(VERSION_KEY, String(DATA_VERSION));
+      } catch (e) {
+        console.error('Failed to load state:', e);
       }
-    } catch (e) {
-      console.error('Failed to load state:', e);
-    }
-    setHydrated(true);
-  }, []);
+
+      setHydrated(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [rawDispatch]);
 
   // ── 2. Wrapped dispatch — auto-tracks metrics ───────────────────────────────
-  const dispatch = useCallback((action: Action) => {
+  const dispatch = (action: Action) => {
     let nextAction = action;
     if (action.type === 'UPDATE_PROBLEM' && action.payload.updates.status !== undefined) {
       const roadmap = state.roadmaps.find(r => r.id === action.payload.roadmapId);
@@ -113,23 +123,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
 
     rawDispatch(nextAction);
-  }, [state, rawDispatch]);
+  };
 
   // ── 3. Debounced save ───────────────────────────────────────────────────────
-  const saveToStorage = useCallback(
-    debounce((s: AppState) => {
+  useEffect(() => {
+    if (!hydrated) return;
+
+    const timeoutId = setTimeout(() => {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         console.error('Failed to save state:', e);
       }
-    }, 500),
-    []
-  );
+    }, 500);
 
-  useEffect(() => {
-    if (hydrated) saveToStorage(state);
-  }, [state, hydrated, saveToStorage]);
+    return () => clearTimeout(timeoutId);
+  }, [state, hydrated]);
 
   // ── 4. Theme ────────────────────────────────────────────────────────────────
   useEffect(() => {
