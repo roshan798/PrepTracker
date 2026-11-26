@@ -109,7 +109,7 @@ export default function Notes({ value, onChange, placeholder, rows = 3, label }:
           <span>No notes yet.</span>
           <span style={{ opacity: 0.5 }}>Click below to add your first note.</span>
         </div>
-      ) : (
+      ) : notes.length > 0 ? (
         <div className={styles['notes-list']}>
           {notes.map((note, i) =>
             editingId === note.id ? (
@@ -133,7 +133,7 @@ export default function Notes({ value, onChange, placeholder, rows = 3, label }:
             )
           )}
         </div>
-      )}
+      ) : null}
 
       {isAdding ? (
         <NoteEditor

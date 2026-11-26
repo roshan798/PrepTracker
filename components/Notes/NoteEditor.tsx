@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import dynamic from 'next/dynamic';
 import { patchTodayMetric } from '@/lib/store/metrics';
 import styles from './Notes.module.css';
@@ -57,20 +57,91 @@ export default function NoteEditor({ initialValue = '', placeholder, onSave, onC
         onSave(trimmed);
     };
 
-    const insertSyntax = (before: string, after = '', placeholder = 'text') => {
+    const updateTextAndSelection = (newText: string, selectionStart: number, selectionEnd = selectionStart) => {
+        setText(newText);
+        onDraftChange?.(newText);
+        requestAnimationFrame(() => {
+            const el = textareaRef.current;
+            if (!el) return;
+            el.focus();
+            el.setSelectionRange(selectionStart, selectionEnd);
+        });
+    };
+
+    const insertSyntax = (before: string, after = '', placeholder?: string) => {
         const el = textareaRef.current;
         if (!el) return;
         const start = el.selectionStart;
         const end = el.selectionEnd;
-        const selected = text.slice(start, end) || placeholder;
+        const selected = start !== end ? text.slice(start, end) : placeholder ?? '';
+        const contentStart = start + before.length;
         const newText = text.slice(0, start) + before + selected + after + text.slice(end);
-        setText(newText);
-        onDraftChange?.(newText);
-        setTimeout(() => {
-            const cursor = start + before.length + selected.length;
-            el.setSelectionRange(cursor, cursor);
-            el.focus();
-        }, 0);
+        if (selected) {
+            updateTextAndSelection(newText, contentStart, contentStart + selected.length);
+        } else {
+            const cursor = contentStart + after.length;
+            updateTextAndSelection(newText, cursor);
+        }
+    };
+
+    const continueMarkdownList = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+        if (event.key !== 'Enter' || event.shiftKey || event.altKey) return false;
+        const el = event.currentTarget;
+        const start = el.selectionStart;
+        const end = el.selectionEnd;
+        if (text.slice(start, end).includes('\n')) return false;
+
+        const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+        const lineEndIndex = text.indexOf('\n', end);
+        const lineEnd = lineEndIndex === -1 ? text.length : lineEndIndex;
+        if (end > lineEnd) return false;
+
+        const lineBeforeCursor = text.slice(lineStart, start);
+        const match = lineBeforeCursor.match(/^([ \t]*)([-*+]|\d+[.)])([ \t]+)(.*)$/);
+        if (!match) return false;
+
+        const lineAfterCursor = text.slice(end, lineEnd);
+        const currentItemText = match[4] + lineAfterCursor;
+        event.preventDefault();
+
+        if (!currentItemText.trim()) {
+            updateTextAndSelection(text.slice(0, lineStart) + text.slice(lineEnd), lineStart);
+            return true;
+        }
+
+        const orderedMarker = match[2].match(/^(\d+)([.)])$/);
+        const nextMarker = orderedMarker
+            ? `${Number(orderedMarker[1]) + 1}${orderedMarker[2]}`
+            : match[2];
+        const lineBreak = text.includes('\r\n') ? '\r\n' : '\n';
+        const continuation = `${lineBreak}${match[1]}${nextMarker}${match[3]}`;
+        const newText = text.slice(0, start) + continuation + text.slice(end);
+        const cursor = start + continuation.length;
+        updateTextAndSelection(newText, cursor);
+        return true;
+    };
+
+    const handleKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+            handleSave();
+            return;
+        }
+        if (event.key === 'Escape') {
+            onCancel();
+            return;
+        }
+        if (continueMarkdownList(event)) return;
+
+        const mod = event.ctrlKey || event.metaKey;
+        if (mod && event.key === 'b') { event.preventDefault(); insertSyntax('**', '**', 'bold text'); }
+        if (mod && event.key === 'i') { event.preventDefault(); insertSyntax('*', '*', 'italic text'); }
+        if (mod && event.key === 'u') { event.preventDefault(); insertSyntax('~~', '~~', 'strikethrough'); }
+        if (mod && event.key === 'k') { event.preventDefault(); insertSyntax('[', '](url)', 'link text'); }
+        if (mod && event.key === '`') { event.preventDefault(); insertSyntax('`', '`', 'code'); }
+        if (mod && event.shiftKey && event.key === 'C') { event.preventDefault(); insertSyntax('```\n', '\n```', 'code here'); }
+        if (mod && event.shiftKey && event.key === 'H') { event.preventDefault(); insertSyntax('# ', '', 'Heading'); }
+        if (mod && event.shiftKey && event.key === 'B') { event.preventDefault(); insertSyntax('> ', '', 'quote'); }
     };
 
     return (
@@ -80,6 +151,7 @@ export default function NoteEditor({ initialValue = '', placeholder, onSave, onC
                 {toolbarButtons.map((btn) => (
                     <div key={btn.label} className={styles['note-toolbar-wrap']}>
                         <button
+                            onMouseDown={(event) => event.preventDefault()}
                             onClick={() => insertSyntax(btn.before, btn.after, btn.placeholder)}
                             className={styles['note-toolbar-btn']}
                             type="button"
@@ -114,24 +186,7 @@ export default function NoteEditor({ initialValue = '', placeholder, onSave, onC
                     placeholder={placeholder ?? '# Your note\n\nSupports **Markdown** — headings, lists, `code`, and more…'}
                     className={styles['note-editor-textarea']}
                     rows={8}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                            e.preventDefault();
-                            handleSave();
-                        }
-                        if (e.key === 'Escape') onCancel();
-
-                        // ── Formatting shortcuts ──────────────────────────
-                        const mod = e.ctrlKey || e.metaKey;
-                        if (mod && e.key === 'b') { e.preventDefault(); insertSyntax('**', '**', 'bold text'); }
-                        if (mod && e.key === 'i') { e.preventDefault(); insertSyntax('*', '*', 'italic text'); }
-                        if (mod && e.key === 'u') { e.preventDefault(); insertSyntax('~~', '~~', 'strikethrough'); }
-                        if (mod && e.key === 'k') { e.preventDefault(); insertSyntax('[', '](url)', 'link text'); }
-                        if (mod && e.key === '`') { e.preventDefault(); insertSyntax('`', '`', 'code'); }
-                        if (mod && e.shiftKey && e.key === 'C') { e.preventDefault(); insertSyntax('```\n', '\n```', 'code here'); }
-                        if (mod && e.shiftKey && e.key === 'H') { e.preventDefault(); insertSyntax('# ', '', 'Heading'); }
-                        if (mod && e.shiftKey && e.key === 'B') { e.preventDefault(); insertSyntax('> ', '', 'quote'); }
-                    }}
+                    onKeyDown={handleKeyDown}
                 />
             ) : (
                 <div className={styles['note-editor-preview']}>
