@@ -242,6 +242,32 @@
     background: rgba(0, 0, 0, 0.15);
 }
 
+.note-editor-expanded {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.note-editor-expanded .note-editor-toolbar,
+.note-editor-expanded .note-editor-footer {
+    flex-shrink: 0;
+}
+
+.note-editor-expanded .note-editor-textarea,
+.note-editor-expanded .note-editor-preview {
+    flex: 1;
+    min-height: 0;
+}
+
+.note-editor-expanded .note-editor-textarea {
+    resize: none;
+}
+
+.note-editor-expanded .note-editor-preview {
+    overflow-y: auto;
+}
+
 .note-editor-toolbar {
     display: flex;
     align-items: center;
@@ -698,6 +724,37 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+}
+
+.notes-fullscreen-adding {
+    display: flex;
+    flex-direction: column;
+}
+
+.notes-fullscreen-adding .notes-list {
+    flex: 0 1 35%;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.notes-fullscreen-editing {
+    display: flex;
+    flex-direction: column;
+}
+
+.notes-fullscreen-editing .notes-list,
+.notes-fullscreen-editing .note-edit-wrapper {
+    flex: 1;
+    min-height: 0;
+}
+
+.notes-fullscreen-editing .notes-list {
+    overflow-y: auto;
+}
+
+.notes-fullscreen-editing .note-edit-wrapper {
+    display: flex;
+    flex-direction: column;
 }
 
 @media (max-width: 640px) {

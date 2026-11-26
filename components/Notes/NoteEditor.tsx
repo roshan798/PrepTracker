@@ -29,9 +29,10 @@ interface NoteEditorProps {
     onCancel: () => void;
     onDraftChange?: (content: string) => void;
     isEdit?: boolean;
+    fillAvailableSpace?: boolean;
 }
 
-export default function NoteEditor({ initialValue = '', placeholder, onSave, onCancel, onDraftChange, isEdit }: NoteEditorProps) {
+export default function NoteEditor({ initialValue = '', placeholder, onSave, onCancel, onDraftChange, isEdit, fillAvailableSpace }: NoteEditorProps) {
     const [text, setText] = useState(initialValue);
     const [tab, setTab] = useState<'write' | 'preview'>('write');
     const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -73,7 +74,7 @@ export default function NoteEditor({ initialValue = '', placeholder, onSave, onC
     };
 
     return (
-        <div className={styles['note-editor']}>
+        <div className={`${styles['note-editor']} ${fillAvailableSpace ? styles['note-editor-expanded'] : ''}`}>
             {/* Toolbar */}
             <div className={styles['note-editor-toolbar']}>
                 {toolbarButtons.map((btn) => (

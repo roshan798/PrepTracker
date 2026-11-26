@@ -98,7 +98,11 @@ export default function Notes({ value, onChange, placeholder, rows = 3, label }:
   );
 
   const notesBody = (
-    <div className={isFullscreen ? styles['notes-fullscreen-scroll'] : undefined}>
+    <div className={isFullscreen
+      ? `${styles['notes-fullscreen-scroll']} ${isAdding
+        ? styles['notes-fullscreen-adding']
+        : editingId ? styles['notes-fullscreen-editing'] : ''}`
+      : undefined}>
       {notes.length === 0 && !isAdding ? (
         <div className={styles['notes-empty']}>
           <span className={styles['notes-empty-icon']}>🗒️</span>
@@ -115,6 +119,7 @@ export default function Notes({ value, onChange, placeholder, rows = 3, label }:
                   onSave={(content) => updateNote(note.id, content)}
                   onCancel={() => setEditingId(null)}
                   isEdit
+                  fillAvailableSpace={isFullscreen}
                 />
               </div>
             ) : (
@@ -135,6 +140,7 @@ export default function Notes({ value, onChange, placeholder, rows = 3, label }:
           placeholder={placeholder}
           onSave={addNote}
           onCancel={() => setIsAdding(false)}
+          fillAvailableSpace={isFullscreen}
         />
       ) : (
         !editingId && (
