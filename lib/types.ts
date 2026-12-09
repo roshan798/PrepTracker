@@ -12,7 +12,18 @@ export type AccentPalette =
   | 'forest'
   | 'ember'
   | 'midnight'
-  | 'blossom';
+  | 'blossom'
+  | 'graphite'
+  | 'terra'
+  | 'cyberpop'
+  | 'arctic'
+  | 'botanical'
+  | 'arcade'
+  | 'champagne'
+  | 'alpine'
+  | 'sakura'
+  | 'cosmic'
+  | 'lowglow';
 
 export interface Problem {
   id: string;

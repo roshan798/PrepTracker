@@ -70,6 +70,72 @@ const palettes: {
     description: 'Playful pinks and purples for fresh ideas.',
     colors: ['#f0abfc', '#c4b5fd', '#f9a8d4', '#fcd34d', '#6ee7b7'],
   },
+  {
+    id: 'graphite',
+    name: 'Graphite',
+    description: 'A refined monochrome palette with quiet contrast.',
+    colors: ['#cbd5e1', '#94a3b8', '#fda4af', '#fcd34d', '#86efac'],
+  },
+  {
+    id: 'terra',
+    name: 'Terra',
+    description: 'Desert clay, warm sand, and sunlit accents.',
+    colors: ['#fdba74', '#d8b4fe', '#fda4af', '#fde68a', '#86efac'],
+  },
+  {
+    id: 'cyberpop',
+    name: 'Cyberpop',
+    description: 'Neon cyan, ultraviolet, and electric pink.',
+    colors: ['#22d3ee', '#c084fc', '#fb7185', '#fde047', '#4ade80'],
+  },
+  {
+    id: 'arctic',
+    name: 'Arctic',
+    description: 'Glacial blues and crisp, cool highlights.',
+    colors: ['#7dd3fc', '#a5b4fc', '#f9a8d4', '#fcd34d', '#5eead4'],
+  },
+  {
+    id: 'botanical',
+    name: 'Botanical',
+    description: 'Fresh leaf greens with gentle garden tones.',
+    colors: ['#bef264', '#c4b5fd', '#f9a8d4', '#fcd34d', '#86efac'],
+  },
+  {
+    id: 'arcade',
+    name: 'Retro Arcade',
+    description: 'Pixel-era cyan, magenta, and high-score lime.',
+    colors: ['#5eead4', '#d8b4fe', '#fb7185', '#facc15', '#a3e635'],
+  },
+  {
+    id: 'champagne',
+    name: 'Champagne',
+    description: 'Soft gold and rose with a polished finish.',
+    colors: ['#f6d58a', '#e7b5c8', '#ff9a9e', '#f7c873', '#bbd49b'],
+  },
+  {
+    id: 'alpine',
+    name: 'Alpine',
+    description: 'Clear mountain blues balanced by evergreen.',
+    colors: ['#93c5fd', '#c4b5fd', '#fda4af', '#fcd34d', '#6ee7b7'],
+  },
+  {
+    id: 'sakura',
+    name: 'Sakura',
+    description: 'Cherry blossom pink with a calm spring glow.',
+    colors: ['#f9a8d4', '#c4b5fd', '#fda4af', '#fde68a', '#86efac'],
+  },
+  {
+    id: 'cosmic',
+    name: 'Cosmic',
+    description: 'Deep-space indigo, nebula violet, and starlight.',
+    colors: ['#a5b4fc', '#c084fc', '#f0abfc', '#fcd34d', '#5eead4'],
+  },
+  {
+    id: 'lowglow',
+    name: 'Low Glow',
+    description: 'Soft cool light or deep slate tones designed to save power on OLED screens.',
+    colors: ['#80d5c7', '#b6a4e8', '#ed9bb0', '#e7c779', '#8dc7a8'],
+  },
 ];
 
 export default function AppearancePage() {
@@ -86,7 +152,7 @@ export default function AppearancePage() {
         <div className="space-y-3">
           <h1 className="page-title">Your space, your energy.</h1>
           <p className="page-description">
-            Choose an accent palette that makes your study space feel motivating.
+            Choose a coordinated palette for your accents, backgrounds, and text.
             Your choice is saved automatically and works in both light and dark mode.
           </p>
         </div>
@@ -97,12 +163,12 @@ export default function AppearancePage() {
           <div>
             <h2 id="palette-heading" className="section-title">Color palettes</h2>
             <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
-              Pick a palette to preview it across PrepTracker.
+              Each palette coordinates interface colors while preserving your light or dark mode.
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
             <Palette size={14} />
-            <span>10 palettes</span>
+            <span>{palettes.length} palettes</span>
           </div>
         </div>
 
@@ -146,7 +212,10 @@ export default function AppearancePage() {
 
                 <div
                   className="rounded-xl border p-3"
-                  style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}>
+                  style={{
+                    backgroundColor: `color-mix(in srgb, ${palette.colors[0]} 8%, var(--bg-primary))`,
+                    borderColor: `color-mix(in srgb, ${palette.colors[0]} 24%, var(--border))`,
+                  }}>
                   <div className="mb-3 flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                       {palette.colors.slice(0, 3).map((color, index) => (
@@ -177,7 +246,7 @@ export default function AppearancePage() {
                         <div className="h-full w-3/4 rounded-full" style={{ backgroundColor: palette.colors[0] }} />
                       </div>
                     </div>
-                    <span className="text-xs font-semibold" style={{ color: palette.colors[0] }}>+12%</span>
+                    <span className="text-xs font-semibold" style={{ color: selected ? 'var(--accent-cyan)' : 'var(--text-secondary)' }}>+12%</span>
                   </div>
                 </div>
 
@@ -211,7 +280,7 @@ export default function AppearancePage() {
         <div>
           <h2 className="font-semibold" style={{ color: 'var(--text-primary)' }}>Keep your preferred contrast</h2>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
-            This only changes accent colors. Use the light/dark control in the header to change the overall appearance.
+            Palettes coordinate accent, surface, and text colors. Use the light/dark control in the header to switch contrast modes.
           </p>
         </div>
       </aside>
