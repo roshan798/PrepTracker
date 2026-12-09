@@ -143,9 +143,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // ── 4. Theme ────────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!hydrated) return;
-    document.documentElement.classList.toggle('dark', state.theme === 'dark');
-    document.documentElement.dataset.palette = state.accentPalette ?? 'electric';
-    document.documentElement.dataset.glassmorphism = state.glassmorphism ? 'on' : 'off';
+    const root = document.documentElement;
+    root.classList.toggle('dark', state.theme === 'dark');
+    root.dataset.palette = state.accentPalette ?? 'electric';
+    root.dataset.glassmorphism = state.glassmorphism ? 'on' : 'off';
+
+    const themeColor = getComputedStyle(root).getPropertyValue('--bg-primary').trim();
+    const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeColorMeta && themeColor) {
+      themeColorMeta.content = themeColor;
+    }
   }, [state.theme, state.accentPalette, state.glassmorphism, hydrated]);
 
   return <AppContext.Provider value={{ state, dispatch }}>{children}</AppContext.Provider>;
