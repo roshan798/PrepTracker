@@ -2221,6 +2221,10 @@ textarea:focus {
   -webkit-backdrop-filter: blur(16px) saturate(1.15);
 }
 
+.mobile-bottom-nav-shell.mobile-more-open {
+  z-index: 60;
+}
+
 .mobile-bottom-nav {
   position: relative;
   z-index: 1;
@@ -2264,7 +2268,7 @@ textarea:focus {
   padding: 0.75rem;
   border: 1px solid var(--glass-border);
   border-radius: 1.15rem;
-  background: var(--glass-float-strong);
+  background: color-mix(in srgb, var(--bg-secondary) 96%, transparent);
   box-shadow: var(--surface-shadow-hover);
   backdrop-filter: blur(16px) saturate(1.2);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
@@ -2310,9 +2314,11 @@ textarea:focus {
 .mobile-bottom-nav-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 55;
   border: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(4, 8, 7, 0.58);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 
 @media (max-width: 640px) {
@@ -2382,7 +2388,7 @@ textarea:focus {
   }
 
   .pomodoro-widget {
-    left: 0.75rem;
+    left: 1rem;
   }
 
   .roadmap-page {
@@ -2972,6 +2978,10 @@ html[data-glassmorphism="off"] .app-shell {
 
 html[data-glassmorphism="off"] .app-header {
   background-color: var(--bg-primary) !important;
+}
+
+html[data-glassmorphism="off"] .mobile-more-menu {
+  background: var(--bg-secondary);
 }
 
 html[data-glassmorphism="off"] .dashboard-hero {
