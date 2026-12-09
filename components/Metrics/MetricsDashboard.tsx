@@ -10,7 +10,7 @@ import { useMetrics } from './metricsStore';
 import { formatMinutes, getDateRange, computeSummary, getTasksCompleted, localDateStr, todayStr } from './helpers';
 import { Mood, DailyMetric } from './types';
 import DailyLogModal from './DailyLogModal';
-import styles from "../../app/css/metrics.module.css";
+import styles from "../shared/metrics.module.css";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 

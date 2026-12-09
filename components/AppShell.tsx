@@ -8,6 +8,7 @@ import Header from '@/components/layout/Header';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import { useAppDispatch } from '@/lib/store';
 import { StudyReference } from '@/lib/types';
+import styles from './AppShell.module.css';
 
 const AddRoadmapModal = dynamic(() => import('@/components/modals/AddRoadmapModal'));
 const QuickNoteEditor = dynamic(() => import('@/components/QuickNotes/QuickNoteEditor'));
@@ -54,7 +55,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <button
         type="button"
         onClick={() => setShowQuickNote(true)}
-        className="quick-note-fab fixed bottom-24 right-5 z-50 flex h-12 w-12 items-center justify-center rounded-full p-0 font-semibold transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 lg:bottom-7 lg:right-7 lg:h-14 lg:w-auto lg:gap-2 lg:justify-start lg:px-5"
+        className={`${styles.quickNoteFab} fixed bottom-24 right-5 z-50 flex h-12 w-12 items-center justify-center rounded-full p-0 font-semibold transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 lg:bottom-7 lg:right-7 lg:h-14 lg:w-auto lg:gap-2 lg:justify-start lg:px-5`}
         style={{ backgroundColor: 'var(--accent-cyan)', color: 'var(--accent-contrast)' }}
         aria-label="Create a quick note">
         <PenLine size={18} />

@@ -5,7 +5,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { useMetrics } from '@/components/Metrics/metricsStore';
 import { formatMinutes } from '@/components/Metrics/helpers';
 import { DailyMetric, Mood } from '@/components/Metrics/types';
-import styles from "../../app/css/metrics.module.css";
+import styles from "../shared/metrics.module.css";
 import { getWeekDates, getWeekLabel } from '@/lib/utils';
 import WeekSelector from './WeekSelector';
 import StatRow from './StatRow';

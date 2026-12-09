@@ -9,21 +9,21 @@ import { DM_Sans, JetBrains_Mono, Syne } from 'next/font/google';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+  weight: 'variable',
   variable: '--font-dm-sans',
   display: 'swap',
 });
 
 const jetBrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+  weight: 'variable',
   variable: '--font-jetbrains-mono',
   display: 'swap',
 });
 
 const syne = Syne({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: 'variable',
   variable: '--font-syne',
   display: 'swap',
 });

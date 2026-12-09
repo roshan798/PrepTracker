@@ -6,10 +6,12 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, BookOpen, CalendarDays, FileText, Pencil, Search, Tag, Trash2 } from 'lucide-react';
 import { useAppDispatch, useAppState } from '@/lib/store';
 import { QuickNote, StudyReference } from '@/lib/types';
-import MarkdownPreview from '@/components/Notes/MarkdownPreview';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 
 const QuickNoteEditor = dynamic(() => import('./QuickNoteEditor'));
+const MarkdownPreview = dynamic(() => import('@/components/Notes/MarkdownPreview'), {
+  loading: () => <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Loading preview…</p>,
+});
 
 function referenceKey(reference?: StudyReference): string {
   if (!reference) return '';

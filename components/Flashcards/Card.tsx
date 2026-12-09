@@ -1,5 +1,10 @@
-import MarkdownPreview from "../Notes/MarkdownPreview";
+import dynamic from 'next/dynamic';
 import { Flashcard } from "./types";
+
+const MarkdownPreview = dynamic(() => import('../Notes/MarkdownPreview'), {
+    loading: () => <p style={{ color: 'var(--text-secondary)' }}>Loading preview…</p>,
+});
+
 const DIFFICULTY_COLOR = {
     easy: '#10b981',
     medium: '#f59e0b',
@@ -84,7 +89,7 @@ export default function Card({ card, flipped, onFlip }: { card: Flashcard; flipp
                         📝 Your Notes
                     </div>
                     <div style={{ flex: 1, overflow: 'auto' }}>
-                        {card.notes.map((note, i) => (
+                        {flipped && card.notes.map((note, i) => (
                             <div key={i}>
                                 {i > 0 && (
                                     <div style={{

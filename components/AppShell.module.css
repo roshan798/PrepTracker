@@ -1,0 +1,19 @@
+.quickNoteFab {
+  box-shadow: var(--surface-shadow-hover);
+}
+
+.quickNoteFab:hover {
+  filter: brightness(0.94);
+}
+
+:global(.dark) .quickNoteFab:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 1023px) {
+  .quickNoteFab {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom));
+    width: 3rem;
+    height: 3rem;
+  }
+}

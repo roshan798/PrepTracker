@@ -1,0 +1,39 @@
+.previewLabel {
+  margin: 0.75rem 0 0.35rem;
+  color: var(--text-secondary);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.preview {
+  min-height: 3rem;
+  max-height: 12rem;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: #0d1117;
+  color: #c9d1d9;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 0.7rem;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.preview code {
+  font-family: inherit;
+}
+
+.previewPlaceholder {
+  color: #8b949e;
+  font-style: italic;
+}
+
+@media (max-width: 1023px) {
+  .preview {
+    max-width: 100%;
+    font-size: 0.65rem;
+  }
+}

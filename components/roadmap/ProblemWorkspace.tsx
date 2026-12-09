@@ -5,6 +5,7 @@ import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.min.css';
 import { Problem, ProblemCodeLanguage } from '@/lib/types';
 import Notes from '@/components/Notes/Notes';
+import styles from './ProblemWorkspace.module.css';
 
 const languages: { value: ProblemCodeLanguage; label: string }[] = [
   { value: 'plaintext', label: 'Pseudocode' },
@@ -68,12 +69,12 @@ export default function ProblemWorkspace({ problem, onChange }: ProblemWorkspace
           rows={10}
           className="problem-code-input"
         />
-        <div className="problem-code-preview-label">Syntax preview</div>
-        <pre className="problem-code-preview">
+        <div className={styles.previewLabel}>Syntax preview</div>
+        <pre className={styles.preview}>
           {highlightedCode ? (
-            <code className={`hljs language-${language}`} dangerouslySetInnerHTML={{ __html: highlightedCode }} />
+            <code className={`hljs language-${language} ${styles.previewCode}`} dangerouslySetInnerHTML={{ __html: highlightedCode }} />
           ) : (
-            <span>Code preview will appear here.</span>
+            <span className={styles.previewPlaceholder}>Code preview will appear here.</span>
           )}
         </pre>
       </section>

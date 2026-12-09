@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useAppState } from '@/lib/store';
 import { Problem, Topic, Roadmap } from '@/lib/types';
-import styles from "../../app/css/metrics.module.css";
+import styles from "../shared/metrics.module.css";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
