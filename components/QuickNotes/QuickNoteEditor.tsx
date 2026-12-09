@@ -101,7 +101,7 @@ export default function QuickNoteEditor({ note, defaultReference, onSave, onClos
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="glass-modal-backdrop fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={event => {
         if (event.target === event.currentTarget) close();
       }}>
@@ -109,7 +109,7 @@ export default function QuickNoteEditor({ note, defaultReference, onSave, onClos
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-note-title"
-        className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border shadow-2xl sm:rounded-2xl max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:rounded-none"
+        className="glass-dialog flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border shadow-2xl sm:rounded-2xl max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:rounded-none"
         style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)' }}>
         <header className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: 'var(--border)' }}>
           <div>

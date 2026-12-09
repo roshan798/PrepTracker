@@ -33,9 +33,9 @@ export default function AddItemModal({ title, initialName = '', initialDesc = ''
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onKeyDown={handleKey}>
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="glass-modal-backdrop absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div
-        className="relative w-full max-w-md rounded-2xl border shadow-2xl p-6 animate-slide-up"
+        className="glass-dialog relative w-full max-w-md rounded-2xl border shadow-2xl p-6 animate-slide-up"
         style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
       >
         <div className="flex items-center justify-between mb-5">

@@ -20,7 +20,7 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
   const dialog = (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="glass-modal-backdrop fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       onClick={event => {
         if (event.target === event.currentTarget) onCancel();
       }}
@@ -32,7 +32,7 @@ export default function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-description"
-        className="w-full max-w-md overflow-hidden rounded-2xl border shadow-2xl"
+        className="glass-dialog w-full max-w-md overflow-hidden rounded-2xl border shadow-2xl"
         style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)' }}>
         <div className="p-5 sm:p-6">
           <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-rose-500/10 text-rose-400">

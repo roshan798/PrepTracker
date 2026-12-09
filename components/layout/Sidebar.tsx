@@ -105,7 +105,7 @@ export default function Sidebar({ open, collapsed, onToggleSidebar, onClose, onA
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-30 lg:hidden" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }} onClick={onClose} />
+        <div className="glass-modal-backdrop fixed inset-0 z-30 lg:hidden" onClick={onClose} />
       )}
       <aside
         className={`app-sidebar fixed lg:sticky top-0 left-0 z-40 h-screen flex flex-col border-r transition-[width,transform] duration-300 sidebar-scroll overflow-y-auto

@@ -36,6 +36,7 @@ function getInitialState(): AppState {
     quickNotes: [],
     theme: 'dark',
     accentPalette: 'electric',
+    glassmorphism: true,
     lastUpdated: new Date().toISOString(),
   };
 }
@@ -50,6 +51,7 @@ function reducer(state: AppState, action: Action): AppState {
         roadmaps: normalizeProgress(action.payload.roadmaps),
         quickNotes: action.payload.quickNotes ?? [],
         accentPalette: action.payload.accentPalette ?? 'electric',
+        glassmorphism: action.payload.glassmorphism ?? true,
       };
 
     case 'ADD_QUICK_NOTE':
@@ -74,6 +76,9 @@ function reducer(state: AppState, action: Action): AppState {
 
     case 'SET_ACCENT_PALETTE':
       return { ...state, accentPalette: action.payload, lastUpdated: now };
+
+    case 'SET_GLASSMORPHISM':
+      return { ...state, glassmorphism: action.payload, lastUpdated: now };
 
     case 'ADD_ROADMAP':
       return {

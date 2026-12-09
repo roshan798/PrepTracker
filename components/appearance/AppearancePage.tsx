@@ -139,7 +139,7 @@ const palettes: {
 ];
 
 export default function AppearancePage() {
-  const { accentPalette } = useAppState();
+  const { accentPalette, glassmorphism } = useAppState();
   const dispatch = useAppDispatch();
 
   return (
@@ -268,6 +268,46 @@ export default function AppearancePage() {
               </button>
             );
           })}
+        </div>
+      </section>
+
+      <section aria-labelledby="glassmorphism-heading" className="space-y-4">
+        <div>
+          <h2 id="glassmorphism-heading" className="section-title">Glassmorphism</h2>
+          <p id="glassmorphism-description" className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
+            Use translucent, softly blurred surfaces throughout the app. The effect follows your selected palette and light or dark mode.
+          </p>
+        </div>
+        <div className="surface-card flex items-center justify-between gap-5 p-4 sm:p-5">
+          <div>
+            <h3 className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+              Glass effect
+            </h3>
+            <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>
+              {glassmorphism
+                ? 'On — panels have a translucent finish.'
+                : 'Off — panels use solid surfaces.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={glassmorphism}
+            aria-labelledby="glassmorphism-heading"
+            aria-describedby="glassmorphism-description"
+            onClick={() => dispatch({ type: 'SET_GLASSMORPHISM', payload: !glassmorphism })}
+            className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              backgroundColor: glassmorphism ? 'var(--accent-cyan)' : 'var(--bg-tertiary)',
+              borderColor: glassmorphism ? 'var(--accent-cyan)' : 'var(--border)',
+              color: glassmorphism ? 'var(--accent-contrast)' : 'var(--text-secondary)',
+            }}
+          >
+            <span
+              className={`h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${glassmorphism ? 'translate-x-5' : 'translate-x-0'}`}
+              aria-hidden="true"
+            />
+          </button>
         </div>
       </section>
 

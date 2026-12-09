@@ -166,11 +166,11 @@ export default function Notes({ value, onChange, placeholder, rows = 3, label }:
   if (isFullscreen && typeof document !== 'undefined') {
     return createPortal(
       <div
-        className={styles['notes-fullscreen-overlay']}
+        className={`${styles['notes-fullscreen-overlay']} glass-modal-backdrop`}
         onMouseDown={event => {
           if (event.target === event.currentTarget) setIsFullscreen(false);
         }}>
-        <section className={styles['notes-fullscreen-panel']} role="dialog" aria-modal="true" aria-label={`${label ?? 'Notes'} expanded view`}>
+        <section className={`${styles['notes-fullscreen-panel']} glass-dialog`} role="dialog" aria-modal="true" aria-label={`${label ?? 'Notes'} expanded view`}>
           {notesRoot}
         </section>
       </div>,

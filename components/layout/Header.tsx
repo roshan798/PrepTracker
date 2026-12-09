@@ -135,7 +135,7 @@ export default function Header({ sidebarOpen, onToggleSidebar }: HeaderProps) {
       </header>
 
       {importConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}>
+        <div className="glass-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="glass-dialog rounded-2xl border p-6 max-w-sm w-full fade-in"
             style={{ backgroundColor: 'var(--bg-secondary)', borderColor: 'var(--border)' }}>
             <h3 className="font-bold text-lg mb-2" style={{ fontFamily: 'var(--font-syne), sans-serif', color: 'var(--text-primary)' }}>

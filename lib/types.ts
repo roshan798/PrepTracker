@@ -99,12 +99,14 @@ export interface AppState {
   quickNotes: QuickNote[];
   theme: Theme;
   accentPalette: AccentPalette;
+  glassmorphism: boolean;
   lastUpdated: string;
 }
 
 export type Action =
   | { type: 'SET_THEME'; payload: Theme }
   | { type: 'SET_ACCENT_PALETTE'; payload: AccentPalette }
+  | { type: 'SET_GLASSMORPHISM'; payload: boolean }
   | { type: 'LOAD_STATE'; payload: AppState }
   | { type: 'ADD_QUICK_NOTE'; payload: QuickNote }
   | { type: 'UPDATE_QUICK_NOTE'; payload: QuickNote }

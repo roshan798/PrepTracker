@@ -145,7 +145,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated) return;
     document.documentElement.classList.toggle('dark', state.theme === 'dark');
     document.documentElement.dataset.palette = state.accentPalette ?? 'electric';
-  }, [state.theme, state.accentPalette, hydrated]);
+    document.documentElement.dataset.glassmorphism = state.glassmorphism ? 'on' : 'off';
+  }, [state.theme, state.accentPalette, state.glassmorphism, hydrated]);
 
   return <AppContext.Provider value={{ state, dispatch }}>{children}</AppContext.Provider>;
 }

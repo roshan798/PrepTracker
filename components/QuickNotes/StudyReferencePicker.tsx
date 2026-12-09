@@ -193,7 +193,7 @@ export default function StudyReferencePicker({
       id="study-reference-options"
       role="dialog"
       aria-label="Link to study item"
-      className="fixed z-[80] flex flex-col overflow-hidden rounded-xl border p-2 shadow-2xl"
+      className="glass-dialog fixed z-[80] flex flex-col overflow-hidden rounded-xl border p-2 shadow-2xl"
       style={{
         left: position.left,
         width: position.width,
