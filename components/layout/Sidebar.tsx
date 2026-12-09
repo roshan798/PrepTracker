@@ -14,6 +14,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { useState } from 'react';
 import { Roadmap } from '@/lib/types';
 import { getDueReviews } from '@/lib/spaced-repetition';
+import styles from './Sidebar.module.css';
 
 interface SidebarProps {
   open: boolean;
@@ -46,7 +47,8 @@ export default function Sidebar({ open, collapsed, onToggleSidebar, onClose, onA
   };
 
   const sortedRoadmaps = sortRoadmaps(state.roadmaps);
-  const dueReviewCount = getDueReviews(sortedRoadmaps).length;
+  const dueReviewCount = 32// || getDueReviews(sortedRoadmaps).length;
+  const collapseLabelClass = `${styles.collapseLabel} ${collapsed ? styles.collapseLabelHidden : ''}`;
   const pinned = sortedRoadmaps.filter(roadmap => roadmap.isPinned === true);
   const predefined = sortedRoadmaps.filter(roadmap => roadmap.type === 'predefined' && !roadmap.isPinned);
   const custom = sortedRoadmaps.filter(roadmap => roadmap.type === 'custom' && !roadmap.isPinned);
@@ -117,7 +119,7 @@ export default function Sidebar({ open, collapsed, onToggleSidebar, onClose, onA
             <div className="sidebar-brand-mark flex items-center justify-center w-9 h-9 shrink-0 rounded-xl bg-cyan-500/15 border border-cyan-500/30">
               <Zap size={16} className="text-cyan-400" />
             </div>
-            <div className={collapsed ? 'lg:hidden' : ''}>
+            <div className={collapseLabelClass}>
               <div className="font-bold text-sm leading-none" style={{ fontFamily: 'var(--font-syne), sans-serif', color: 'var(--text-primary)' }}>
                 Prep<span style={{ color: 'var(--accent-cyan)' }}>Tracker</span>
               </div>
@@ -140,41 +142,46 @@ export default function Sidebar({ open, collapsed, onToggleSidebar, onClose, onA
         <nav className={`flex-1 p-3 space-y-1 ${collapsed ? 'lg:px-2' : ''}`}>
           <Link href="/" prefetch={false} onClick={onClose}
             title={collapsed ? 'Dashboard' : undefined}
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all ${collapsed ? 'lg:justify-center lg:px-0' : ''}
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all ${collapsed ? 'lg:justify-center lg:gap-0 lg:px-0' : ''}
               ${pathname === '/' ? 'bg-cyan-500/15 text-cyan-400' : 'hover:opacity-80'}`}
             style={{ color: pathname === '/' ? undefined : 'var(--text-secondary)' }}>
             <Home size={15} />
-            <span className={collapsed ? 'lg:hidden' : ''}>Dashboard</span>
+            <span className={collapseLabelClass}>Dashboard</span>
           </Link>
           <Link href="/review" prefetch={false} onClick={onClose}
             title={collapsed ? 'Review Queue' : undefined}
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all ${collapsed ? 'lg:justify-center lg:px-0' : ''}
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all ${collapsed ? 'lg:relative lg:justify-center lg:gap-0 lg:px-0' : ''}
               ${pathname === '/review' ? 'bg-cyan-500/15 text-cyan-400' : 'hover:opacity-80'}`}
             style={{ color: pathname === '/review' ? undefined : 'var(--text-secondary)' }}>
             <CalendarClock size={15} />
-            <span className={collapsed ? 'lg:hidden' : ''}>Review Queue</span>
+            <span className={collapseLabelClass}>Review Queue</span>
             {dueReviewCount > 0 && (
-              <span className="ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-bold"
-                style={{ backgroundColor: 'color-mix(in srgb, var(--accent-cyan) 14%, transparent)', color: 'var(--accent-cyan)' }}>
+              <span className={`ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-bold ${collapsed
+                ? 'lg:absolute lg:right-0 lg:top-0 lg:z-10 lg:flex lg:h-4 lg:min-w-4 lg:items-center lg:justify-center lg:px-1 lg:py-0 lg:text-[9px] lg:leading-none lg:ring-2 lg:ring-[var(--bg-secondary)]'
+                : ''}`}
+                style={{
+                  backgroundColor: collapsed ? 'var(--accent-cyan)' : 'color-mix(in srgb, var(--accent-cyan) 14%, transparent)',
+                  color: collapsed ? 'var(--accent-contrast)' : 'var(--accent-cyan)',
+                }}>
                 {dueReviewCount}
               </span>
             )}
           </Link>
           <Link href="/notes" prefetch={false} onClick={onClose}
             title={collapsed ? 'Quick Notes' : undefined}
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all ${collapsed ? 'lg:justify-center lg:px-0' : ''}
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all ${collapsed ? 'lg:justify-center lg:gap-0 lg:px-0' : ''}
               ${pathname === '/notes' ? 'bg-cyan-500/15 text-cyan-400' : 'hover:opacity-80'}`}
             style={{ color: pathname === '/notes' ? undefined : 'var(--text-secondary)' }}>
             <FileText size={15} />
-            <span className={collapsed ? 'lg:hidden' : ''}>Quick Notes</span>
+            <span className={collapseLabelClass}>Quick Notes</span>
           </Link>
           <Link href="/appearance" prefetch={false} onClick={onClose}
             title={collapsed ? 'Appearance' : undefined}
             className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all
-    ${collapsed ? 'lg:justify-center lg:px-0' : ''} ${pathname === '/appearance' ? 'bg-cyan-500/15 text-cyan-400' : 'hover:opacity-80'}`}
+    ${collapsed ? 'lg:justify-center lg:gap-0 lg:px-0' : ''} ${pathname === '/appearance' ? 'bg-cyan-500/15 text-cyan-400' : 'hover:opacity-80'}`}
             style={{ color: pathname === '/appearance' ? undefined : 'var(--text-secondary)' }}>
             <Palette size={15} />
-            <span className={collapsed ? 'lg:hidden' : ''}>Appearance</span>
+            <span className={collapseLabelClass}>Appearance</span>
           </Link>
 
           <div className="pt-1">
@@ -185,11 +192,11 @@ export default function Sidebar({ open, collapsed, onToggleSidebar, onClose, onA
               aria-controls="sidebar-extra-actions"
               title={collapsed ? 'More tools' : undefined}
               className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all hover:opacity-80
-                ${collapsed ? 'lg:justify-center lg:px-0' : ''}
+                ${collapsed ? 'lg:justify-center lg:gap-0 lg:px-0' : ''}
                 ${extraActionActive ? 'bg-cyan-500/10' : ''}`}
               style={{ color: extraActionActive ? 'var(--accent-cyan)' : 'var(--text-secondary)' }}>
               <Ellipsis size={16} />
-              <span className={collapsed ? 'lg:hidden' : ''}>More tools</span>
+              <span className={collapseLabelClass}>More tools</span>
               <ChevronDown size={14} className={`ml-auto transition-transform ${collapsed ? 'lg:hidden' : ''} ${moreActionsOpen ? 'rotate-180' : ''}`} />
             </button>
             {moreActionsOpen && (
@@ -205,11 +212,11 @@ export default function Sidebar({ open, collapsed, onToggleSidebar, onClose, onA
                     <Link key={href} href={href} prefetch={false} onClick={onClose}
                       title={collapsed ? label : undefined}
                       className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all
-                        ${collapsed ? 'lg:justify-center lg:px-0' : ''}
+                        ${collapsed ? 'lg:justify-center lg:gap-0 lg:px-0' : ''}
                         ${active ? 'bg-cyan-500/15' : 'hover:opacity-80'}`}
                       style={{ color: active ? 'var(--accent-cyan)' : 'var(--text-secondary)' }}>
                       <Icon size={15} />
-                      <span className={collapsed ? 'lg:hidden' : ''}>{label}</span>
+                      <span className={collapseLabelClass}>{label}</span>
                     </Link>
                   );
                 })}
@@ -257,10 +264,10 @@ export default function Sidebar({ open, collapsed, onToggleSidebar, onClose, onA
         <div className={`p-3 border-t ${collapsed ? 'lg:px-2' : ''}`} style={{ borderColor: 'var(--border)' }}>
           <button onClick={onAddRoadmap}
             title={collapsed ? 'New Roadmap' : undefined}
-            className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium border border-dashed transition-all hover:opacity-80 ${collapsed ? 'lg:px-0' : ''}`}
+            className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium border border-dashed transition-all hover:opacity-80 ${collapsed ? 'lg:gap-0 lg:px-0' : ''}`}
             style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>
             <Plus size={14} />
-            <span className={collapsed ? 'lg:hidden' : ''}>New Roadmap</span>
+            <span className={collapseLabelClass}>New Roadmap</span>
           </button>
         </div>
       </aside>

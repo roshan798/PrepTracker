@@ -968,6 +968,11 @@ textarea:focus-visible {
   flex-shrink: 0;
   padding-top: 0;
   padding-bottom: 0;
+  transition: gap 240ms ease, padding 240ms ease;
+}
+
+.sidebar-brand {
+  transition: flex-basis 240ms ease, width 240ms ease, gap 240ms ease;
 }
 
 @media (min-width: 1024px) {

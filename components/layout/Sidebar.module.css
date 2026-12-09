@@ -1,0 +1,24 @@
+@media (min-width: 1024px) {
+  .collapseLabel {
+    display: block;
+    min-width: 0;
+    max-width: 14rem;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 1;
+    transform: translateX(0);
+    transition: max-width 240ms ease, opacity 180ms ease, transform 240ms ease;
+  }
+
+  .collapseLabelHidden {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-0.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapseLabel {
+    transition: none;
+  }
+}
