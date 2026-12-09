@@ -1,11 +1,11 @@
 {
     "name": "PrepTracker",
     "short_name": "PrepTracker",
-    "description": "Job switch prep tracker for DSA, LeetCode & System Design",
+    "description": "Plan DSA, LeetCode, System Design, GenAI, and Agentic AI study with roadmaps, reviews, and progress tracking.",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#080F1A",
-    "theme_color": "#080F1A",
+    "background_color": "#111513",
+    "theme_color": "#111513",
     "orientation": "portrait-primary",
     "icons": [
         {

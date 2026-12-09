@@ -5,6 +5,7 @@ import { Analytics } from '@vercel/analytics/next';
 import LocationPersistence from '@/components/LocationPersistence';
 import RouteProgressBar from '@/components/RouteProgressBar';
 import PomodoroTimer from '@/components/ui/PomodoroTimer';
+import { createPageMetadata, SITE_URL } from '@/lib/seo';
 import { DM_Sans, JetBrains_Mono, Syne } from 'next/font/google';
 
 const dmSans = DM_Sans({
@@ -28,9 +29,45 @@ const syne = Syne({
   display: 'swap',
 });
 
+const siteDescription =
+  'Plan software interview prep in DSA, LeetCode, and System Design, plus GenAI and Agentic AI—with roadmaps, spaced reviews, notes, and progress metrics.';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'PrepTracker',
+  url: SITE_URL,
+  description: siteDescription,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Web browser',
+  isAccessibleForFree: true,
+  featureList: [
+    'Software engineering interview preparation roadmaps',
+    'DSA and LeetCode problem tracking',
+    'System Design, GenAI, and Agentic AI learning paths',
+    'Spaced-repetition problem reviews',
+    'Study notes and progress metrics',
+  ],
+};
+
 export const metadata: Metadata = {
-  title: 'PrepTracker — Job Switch Prep',
-  description: 'Track your DSA, LeetCode, and System Design preparation for tech job switches.',
+  ...createPageMetadata({
+    title: 'PrepTracker | Software Interview Prep Planner',
+    description: siteDescription,
+    path: '/',
+    keywords: [
+    'software engineering interview prep',
+    'DSA roadmap',
+    'LeetCode tracker',
+    'system design interview prep',
+    'GenAI learning roadmap',
+    'Agentic AI learning roadmap',
+    'interview preparation planner',
+    ],
+  }),
+  metadataBase: new URL(SITE_URL),
+  applicationName: 'PrepTracker',
+  category: 'education',
   manifest: '/manifest.json',
   icons: {
     apple: '/icons/icon-192.png',
@@ -47,6 +84,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`dark ${dmSans.variable} ${jetBrainsMono.variable} ${syne.variable}`} data-scroll-behavior="smooth">
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+          }}
+        />
         <AppProvider>
           <RouteProgressBar />
           <LocationPersistence />
