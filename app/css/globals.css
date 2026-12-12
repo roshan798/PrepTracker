@@ -1986,6 +1986,40 @@ textarea:focus {
   border-color: var(--accent-violet);
 }
 
+@media (min-width: 1024px) {
+  .pomodoro-launcher {
+    width: 3.25rem;
+    min-width: 3.25rem;
+    justify-content: center;
+    gap: 0;
+    overflow: hidden;
+    padding-inline: 0;
+    transition: width 180ms ease, box-shadow 180ms ease;
+  }
+
+  .pomodoro-launcher span {
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    transition: max-width 180ms ease, opacity 120ms ease;
+  }
+
+  .pomodoro-widget:hover .pomodoro-launcher,
+  .pomodoro-launcher:focus-visible {
+    width: 7.25rem;
+    justify-content: flex-start;
+    gap: 0.55rem;
+    padding-inline: 1rem;
+  }
+
+  .pomodoro-widget:hover .pomodoro-launcher span,
+  .pomodoro-launcher:focus-visible span {
+    max-width: 5.5rem;
+    opacity: 1;
+  }
+}
+
 .pomodoro-panel {
   position: absolute;
   bottom: calc(100% + 0.7rem);

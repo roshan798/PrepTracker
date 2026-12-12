@@ -17,7 +17,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch();
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [showAddRoadmap, setShowAddRoadmap] = useState(false);
   const [showQuickNote, setShowQuickNote] = useState(false);
   const roadmapMatch = pathname.match(/^\/roadmaps\/([^/]+)/);
