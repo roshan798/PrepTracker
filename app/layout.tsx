@@ -30,7 +30,7 @@ const syne = Syne({
 });
 
 const siteDescription =
-  'Plan software interview prep in DSA, LeetCode, and System Design, plus GenAI and Agentic AI—with roadmaps, spaced reviews, notes, and progress metrics.';
+  'Prepare for Java Spring Boot backend interviews with focused DSA, system design, GenAI, and HR or behavioral practice—plus roadmaps, notes, and progress tracking.';
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -42,9 +42,9 @@ const structuredData = {
   operatingSystem: 'Web browser',
   isAccessibleForFree: true,
   featureList: [
-    'Software engineering interview preparation roadmaps',
-    'DSA and LeetCode problem tracking',
-    'System Design, GenAI, and Agentic AI learning paths',
+    'Interview preparation roadmaps for DSA, system design, and Java Spring Boot backend development',
+    'GenAI interview questions and practical learning',
+    'HR screening and behavioral interview practice',
     'Spaced-repetition problem reviews',
     'Study notes and progress metrics',
   ],
@@ -57,11 +57,13 @@ export const metadata: Metadata = {
     path: '/',
     keywords: [
     'software engineering interview prep',
-    'DSA roadmap',
-    'LeetCode tracker',
+    'Java Spring Boot interview prep',
+    'backend developer interview questions',
+    'DSA interview roadmap',
     'system design interview prep',
-    'GenAI learning roadmap',
-    'Agentic AI learning roadmap',
+    'HR screening questions and answers',
+    'behavioral interview practice',
+    'GenAI interview prep',
     'interview preparation planner',
     ],
   }),

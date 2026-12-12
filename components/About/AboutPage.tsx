@@ -5,7 +5,7 @@ const FEATURES = [
     icon: '🗺️',
     title: 'Structured learning roadmaps',
     description:
-      'Follow focused paths for DSA, LeetCode patterns, System Design, and GenAI + Agentic AI, or create a roadmap that fits your goals.',
+      'Prepare with focused paths for DSA, System Design, Java Spring Boot backend, GenAI, and HR or behavioral rounds—or create your own roadmap.',
   },
   {
     icon: '🧭',
@@ -67,9 +67,9 @@ export default function AboutPage() {
           Make your software interview prep clear, focused, and measurable.
         </h1>
         <p className="page-description">
-          PrepTracker is a study planner for developers preparing for technical
-          interviews. Organize DSA, LeetCode, System Design, and GenAI learning
-          into practical roadmaps, then keep your practice, reviews, notes, and
+          PrepTracker is an interview-preparation planner for developers.
+          Practice DSA, system design, Java Spring Boot backend topics, GenAI,
+          and HR or behavioral questions, then keep your reviews, notes, and
           progress together.
         </p>
         <div className="flex flex-wrap gap-3 pt-1">

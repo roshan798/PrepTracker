@@ -332,7 +332,7 @@ export default function RoadmapView({ roadmapId }: RoadmapViewProps) {
         </p>
       </section>
 
-      {['system-design', 'system-design-masterclass', 'genai-agentic-ai'].includes(roadmap.id) && (
+      {['system-design-interview-prep', 'genai-interview-prep'].includes(roadmap.id) && (
         <TopicDependencyGraph roadmap={roadmap} onOpenTopic={openTopicFromGraph} />
       )}
 

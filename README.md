@@ -1,10 +1,10 @@
 # PrepTracker 🚀
 
-A beautiful, production-ready personal preparation tracker for job switch prep — covering DSA, LeetCode patterns, System Design, and Generative AI.
+A personal interview-preparation tracker for developers, with focused paths for DSA, system design, Java Spring Boot backend, GenAI, and HR or behavioral rounds.
 
 ## Features
-- ✅ Predefined Roadmaps: DSA, LeetCode Patterns, System Design, GenAI + Agentic AI
-- ✅ 22-module GenAI curriculum with 197 trackable learning tasks and project milestones
+- ✅ Five interview-focused built-in paths for DSA, System Design, Java Spring Boot backend, GenAI, and HR/behavioral preparation
+- ✅ HR screening questions with answer frameworks and practical guidance notes
 - ✅ Custom roadmap creation
 - ✅ Pin roadmaps and manually reorder them from the dashboard; order is saved locally
 - ✅ Leaf-level status tracking with automatic topic and subtopic progress
@@ -105,39 +105,37 @@ git clone <your-fork>
 cd preptracker
 ```
 
-**2. Open `lib/data.ts`**
+**2. Open `data/interviewRoadmaps.ts`**
 
-All roadmaps live in the `PREDEFINED_ROADMAPS` array. Each entry follows the `Roadmap` type defined in `lib/types.ts`.
+Built-in paths are defined in `INTERVIEW_ROADMAPS`. Each path is assembled from topics, sections, and interview questions; question seeds can include optional `notes` and `difficulty`.
 
-**3. Add or replace a roadmap entry**
+**3. Add a roadmap entry**
 ```ts
-export const PREDEFINED_ROADMAPS: Roadmap[] = [
+createRoadmap('my-interview-prep', 'My Interview Prep', 'Short description', '🎯', 'cyan', '3 stages', [
   {
-    id: 'my-roadmap',
-    title: 'My Custom Roadmap',
-    icon: '🎯',
-    description: 'Short description here',
-    topics: [
+    id: 'topic-1',
+    name: 'Core concepts',
+    description: 'What this stage covers',
+    sections: [
       {
-        id: 'topic-1',
-        title: 'Week 1: Topic Name',
-        description: 'What this week covers',
-        subtopics: [...],
-        problems: [...],
+        id: 'section-1',
+        name: 'Interview questions',
+        questions: [
+          { id: 'question-1', name: 'Add a question here', notes: 'Optional answer guidance.' },
+        ],
       },
     ],
   },
-  // ...existing roadmaps
-];
+]);
 ```
 
 **4. Let AI generate it for you**
 
 Paste this prompt into ChatGPT / Claude:
 
-> "Generate a `Roadmap` object for [your topic] following this TypeScript type: [paste contents of `lib/types.ts`]. Return only valid TypeScript that fits the `Roadmap[]` array in `data.ts`."
+> "Generate an interview-focused roadmap using the topic, section, and question seed shapes in `data/interviewRoadmaps.ts`. Include concise answer guidance in `notes` where useful."
 
-Then paste the output directly into `PREDEFINED_ROADMAPS`.
+Then add the result to `INTERVIEW_ROADMAPS`.
 
 **5. Restart the dev server**
 ```bash
