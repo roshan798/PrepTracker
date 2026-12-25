@@ -117,9 +117,20 @@ export function parseValue(value: string): NoteItem[] {
         const parsed = JSON.parse(value);
         if (Array.isArray(parsed)) return parsed as NoteItem[];
     } catch {
-        // Not JSON — ignore (blank slate)
+        // Plain-text notes are kept as a single note below.
     }
-    return [];
+    const now = Date.now();
+    return [{ id: genId(), content: value, createdAt: now, updatedAt: now }];
+}
+
+export function hasNotes(value: string): boolean {
+    if (!value?.trim()) return false;
+    try {
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed.length > 0 : true;
+    } catch {
+        return true;
+    }
 }
 
 /** Serialize NoteItems to a JSON string for onChange */

@@ -1,7 +1,8 @@
 import { Roadmap } from "../lib/types";
 import { GENAI_ROADMAP } from "./genai";
+import { JAVA_SPRING_BOOT_V2_ROADMAP } from "./java-spring-boot-v2-roadmap";
 import { JAVA_STREAMS_ROADMAP } from "./javaStreams";
-export const DATA_VERSION = 7;
+export const DATA_VERSION = 8;
 export const PREDEFINED_ROADMAPS: Roadmap[] = [
     {
         id: "dsa-roadmap",
@@ -7919,6 +7920,7 @@ export const PREDEFINED_ROADMAPS: Roadmap[] = [
             },
         ],
     },
+    JAVA_SPRING_BOOT_V2_ROADMAP,
+    JAVA_STREAMS_ROADMAP,
     GENAI_ROADMAP,
-    JAVA_STREAMS_ROADMAP
 ];

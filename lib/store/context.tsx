@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import { AppState, Action, Roadmap } from '../types';
-import { DATA_VERSION } from '@/data/data';
+import { DATA_VERSION, PREDEFINED_ROADMAPS } from '@/data/data';
 import { getInitialState, reducer } from './reducer';
 import { STORAGE_KEY, VERSION_KEY, mergePredefinedWithSaved } from './helpers';
 import { localDateStr } from '@/components/Metrics/helpers';
@@ -34,16 +34,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
         if (stored) {
           const parsed = JSON.parse(stored) as AppState;
+          const needsVersionMigration = storedVersion < DATA_VERSION;
+          const hasMissingPredefinedRoadmap = PREDEFINED_ROADMAPS.some(
+            roadmap => !parsed.roadmaps.some(savedRoadmap => savedRoadmap.id === roadmap.id)
+          );
 
-          if (storedVersion < DATA_VERSION) {
-            // Stale data — merge fresh structure with saved progress
-            console.debug(`[PrepTracker] Merging data v${storedVersion} → v${DATA_VERSION}`);
+          if (needsVersionMigration || hasMissingPredefinedRoadmap) {
+            // Merge fresh predefined data with saved progress
+            console.debug(
+              needsVersionMigration
+                ? `[PrepTracker] Merging data v${storedVersion} → v${DATA_VERSION}`
+                : '[PrepTracker] Adding missing predefined roadmaps'
+            );
             const mergedRoadmaps = mergePredefinedWithSaved(parsed.roadmaps);
             const mergedState = { ...parsed, roadmaps: mergedRoadmaps };
 
             // Write merged state immediately — don't rely on debounced save
             localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedState));
-            localStorage.setItem(VERSION_KEY, String(DATA_VERSION));
+            if (needsVersionMigration) {
+              localStorage.setItem(VERSION_KEY, String(DATA_VERSION));
+            }
 
             rawDispatch({ type: 'LOAD_STATE', payload: mergedState });
           } else {
