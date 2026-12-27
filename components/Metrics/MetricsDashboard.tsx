@@ -275,26 +275,34 @@ export default function MetricsDashboard() {
                     Complete roadmap problems or study with a topic open to see topic insights.
                   </div>
                 ) : (
-                  <div className="flex items-center gap-4">
-                    <ResponsiveContainer width={120} height={120}>
-                      <PieChart>
-                        <Pie data={topicPieData} cx="50%" cy="50%" innerRadius={28} outerRadius={52}
-                          dataKey="value" paddingAngle={3}>
-                          {topicPieData.map((_, i) => (
-                            <Cell key={i} fill={TOPIC_COLORS[i % TOPIC_COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip formatter={(v: any) => [`${v}%`]} contentStyle={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 8, fontFamily: 'ui-monospace, monospace', fontSize: 11 }} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                    <div className="flex flex-col gap-1.5 flex-1">
+                  <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
+                    <div className="mx-auto h-[120px] w-[120px] shrink-0 sm:mx-0">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie data={topicPieData} cx="50%" cy="50%" innerRadius={28} outerRadius={52}
+                            dataKey="value" paddingAngle={3}>
+                            {topicPieData.map((_, i) => (
+                              <Cell key={i} fill={TOPIC_COLORS[i % TOPIC_COLORS.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip formatter={(v: any) => [`${v}%`]} contentStyle={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 8, fontFamily: 'ui-monospace, monospace', fontSize: 11 }} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
                       {topicPieData.map((t, i) => (
-                        <div key={t.name} className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
+                        <div key={t.name} className="flex min-w-0 items-center justify-between gap-3">
+                          <div className="flex min-w-0 flex-1 items-center gap-2">
                             <div style={{ width: 8, height: 8, borderRadius: '50%', background: TOPIC_COLORS[i % TOPIC_COLORS.length], flexShrink: 0 }} />
-                            <span style={{ fontSize: 11, color: 'var(--text-primary)', fontFamily: 'ui-monospace, monospace', maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</span>
+                            <span
+                              className="min-w-0 flex-1 truncate text-xs"
+                              title={t.name}
+                              aria-label={t.name}
+                              style={{ color: 'var(--text-primary)', fontFamily: 'ui-monospace, monospace' }}>
+                              {t.name}
+                            </span>
                           </div>
-                          <span style={{ fontSize: 11, color: TOPIC_COLORS[i % TOPIC_COLORS.length], fontFamily: 'ui-monospace, monospace', fontWeight: 700 }}>
+                          <span className="shrink-0 text-xs" style={{ color: TOPIC_COLORS[i % TOPIC_COLORS.length], fontFamily: 'ui-monospace, monospace', fontWeight: 700 }}>
                             {hasTopicFocusTime ? formatMinutes(t.minutes) : `${t.count} day${t.count === 1 ? '' : 's'}`}
                           </span>
                         </div>
