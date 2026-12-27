@@ -1,15 +1,19 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useAppDispatch } from '@/lib/store';
 import { Problem } from '@/lib/types';
 import { getDifficultyColor } from '@/lib/utils';
-import { CalendarClock, CalendarPlus, Code2, ExternalLink, Trash2 } from 'lucide-react';
+import { CalendarClock, CalendarPlus, Code2, ExternalLink, Maximize2, Trash2 } from 'lucide-react';
 import { dateKey, getInitialReviewSchedule } from '@/lib/spaced-repetition';
 
 import Notes from '../Notes/Notes';
 import { NotesToggleButton } from '../ui/NotesToggleButton';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
-import ProblemWorkspace from './ProblemWorkspace';
+
+const ProblemWorkspace = dynamic(() => import('./ProblemWorkspace'), {
+    loading: () => <p className="py-3 text-xs" style={{ color: 'var(--text-secondary)' }}>Loading workspace...</p>,
+});
 
 interface ProblemItemProps {
     roadmapId: string;
@@ -17,9 +21,10 @@ interface ProblemItemProps {
     subtopicId: string;
     problem: Problem;
     resume: boolean;
+    onOpenFocus: (problemId: string) => void;
 }
 
-export default function ProblemItem({ roadmapId, topicId, subtopicId, problem, resume }: ProblemItemProps) {
+export default function ProblemItem({ roadmapId, topicId, subtopicId, problem, resume, onOpenFocus }: ProblemItemProps) {
     const dispatch = useAppDispatch();
     const problemRef = useRef<HTMLLIElement>(null);
     const [showNotes, setShowNotes] = useState(false);
@@ -113,6 +118,15 @@ export default function ProblemItem({ roadmapId, topicId, subtopicId, problem, r
                     </div>
 
                     <div className="roadmap-problem-actions flex items-center gap-1">
+                        <button
+                            type="button"
+                            onClick={() => onOpenFocus(problem.id)}
+                            aria-label={`Focus on ${problem.name}`}
+                            title="Open focus workspace"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-cyan-500/10"
+                            style={{ color: 'var(--text-secondary)' }}>
+                            <Maximize2 size={14} />
+                        </button>
                         <NotesToggleButton
                             value={problem.notes}
                             showNotes={showNotes || showWorkspace}

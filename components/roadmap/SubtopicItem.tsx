@@ -25,6 +25,7 @@ interface SubtopicItemProps {
   revealAllProblems: boolean;
   resumeExpanded: boolean;
   resumeProblemId?: string;
+  onOpenFocus: (problemId: string) => void;
 }
 
 export default function SubtopicItem({
@@ -36,6 +37,7 @@ export default function SubtopicItem({
   revealAllProblems,
   resumeExpanded,
   resumeProblemId,
+  onOpenFocus,
 }: SubtopicItemProps) {
   const dispatch = useAppDispatch();
   const [expansionOverride, setExpansionOverride] = useState<{ key: string; expanded: boolean } | null>(null);
@@ -68,7 +70,7 @@ export default function SubtopicItem({
       type: 'ADD_PROBLEM',
       payload: {
         roadmapId, topicId, subtopicId: subtopic.id,
-        problem: { id: generateId(), name: newProbName.trim(), difficulty: newProbDiff, status: 'not-started', notes: '', url: newProbUrl.trim() || undefined },
+        problem: { id: generateId(), name: newProbName.trim(), description: '', difficulty: newProbDiff, status: 'not-started', notes: '', url: newProbUrl.trim() || undefined },
       },
     });
     setNewProbName(''); setNewProbDiff('medium'); setNewProbUrl(''); setAddingProblem(false);
@@ -164,6 +166,7 @@ export default function SubtopicItem({
                 subtopicId={subtopic.id}
                 problem={problem}
                 resume={problem.id === resumeProblemId}
+                onOpenFocus={onOpenFocus}
               />
             ))}
           </ul>

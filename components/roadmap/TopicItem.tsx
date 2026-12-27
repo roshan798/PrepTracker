@@ -28,6 +28,7 @@ interface TopicItemProps {
   resumeTopic: boolean;
   resumeSubtopicId?: string;
   resumeProblemId?: string;
+  onOpenFocus: (problemId: string) => void;
 }
 
 export default function TopicItem({
@@ -40,6 +41,7 @@ export default function TopicItem({
   resumeTopic,
   resumeSubtopicId,
   resumeProblemId,
+  onOpenFocus,
 }: TopicItemProps) {
   const dispatch = useAppDispatch();
   const [expansionOverride, setExpansionOverride] = useState<{ key: string; expanded: boolean } | null>(null);
@@ -237,6 +239,7 @@ export default function TopicItem({
                 revealAllProblems={topicMatches}
                 resumeExpanded={subtopic.id === resumeSubtopicId}
                 resumeProblemId={subtopic.id === resumeSubtopicId ? resumeProblemId : undefined}
+                onOpenFocus={onOpenFocus}
               />
             ))}
           </div>

@@ -28,6 +28,7 @@ export type AccentPalette =
 export interface Problem {
   id: string;
   name: string;
+  description?: string;
   difficulty: Difficulty;
   status: Status;
   completedAt?: string;

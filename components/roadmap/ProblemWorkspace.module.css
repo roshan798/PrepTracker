@@ -31,6 +31,86 @@
   font-style: italic;
 }
 
+.accordionWorkspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.accordionPanel {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--bg-secondary);
+}
+
+.accordionHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+}
+
+.accordionToggle {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.accordionToggle span {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.accordionToggle strong {
+  font-size: 0.9rem;
+}
+
+.accordionToggle small {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.accordionToggle svg {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  transition: transform 150ms ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.accordionBody {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 1rem 1rem;
+}
+
+.accordionLanguage {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.accordionToggle:focus-visible,
+.accordionLanguage:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
 @media (max-width: 1023px) {
   .preview {
     max-width: 100%;

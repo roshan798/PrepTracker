@@ -1,5 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useRoadmap, useAppDispatch } from '@/lib/store';
 import { getRoadmapStats } from '@/lib/utils';
 import { RoadmapStatusFilter, topicMatchesFilter } from '@/lib/roadmap-filter';
@@ -11,6 +12,17 @@ import ProgressBar from '@/components/ui/ProgressBar';
 import Confetti from '@/components/ui/Confetti';
 import AddTopicModal from '@/components/modals/AddTopicModal';
 import { Plus, Clock, BookOpen, Edit3, Check, X, Search } from 'lucide-react';
+
+const ProblemFocusMode = dynamic(() => import('./ProblemFocusMode'), {
+  loading: () => (
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center"
+      role="status"
+      style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-secondary)' }}>
+      Opening focus workspace...
+    </div>
+  ),
+});
 
 interface RoadmapViewProps {
   roadmapId: string;
@@ -43,7 +55,9 @@ export default function RoadmapView({ roadmapId }: RoadmapViewProps) {
   const [editDesc, setEditDesc] = useState('');
   const [filterStatus, setFilterStatus] = useState<RoadmapStatusFilter>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [focusProblemId, setFocusProblemId] = useState<string | null>(null);
   const [resumeLocation, setResumeLocation] = useState<ActiveProblemLocation | null>(null);
+  const closeFocusMode = useCallback(() => setFocusProblemId(null), []);
   const [hashLocation, setHashLocation] = useState<{
     anchor: string;
     topicId: string;
@@ -381,6 +395,7 @@ export default function RoadmapView({ roadmapId }: RoadmapViewProps) {
                     ? resumeLocation.problemId
                   : undefined
               }
+              onOpenFocus={setFocusProblemId}
             />
           </div>
         ))}
@@ -395,6 +410,13 @@ export default function RoadmapView({ roadmapId }: RoadmapViewProps) {
       </button>
 
       {showAddTopic && <AddTopicModal roadmapId={roadmap.id} onClose={() => setShowAddTopic(false)} />}
+      {focusProblemId && (
+        <ProblemFocusMode
+          roadmap={roadmap}
+          problemId={focusProblemId}
+          onClose={closeFocusMode}
+        />
+      )}
     </div>
   );
 }
