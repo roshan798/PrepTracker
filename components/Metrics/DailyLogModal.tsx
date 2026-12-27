@@ -1,16 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { DailyMetric, Mood } from './types';
+import { DailyMetric } from './types';
 import { formatMinutes, todayStr } from './helpers';
-
-const MOODS: { key: Mood; emoji: string; label: string }[] = [
-  { key: 'great', emoji: '🚀', label: 'Great' },
-  { key: 'good', emoji: '😊', label: 'Good' },
-  { key: 'okay', emoji: '😐', label: 'Okay' },
-  { key: 'tired', emoji: '😴', label: 'Tired' },
-  { key: 'stressed', emoji: '😤', label: 'Stressed' },
-];
 
 interface Props {
   open: boolean;
@@ -92,7 +84,7 @@ export default function DailyLogModal({
               📋 Daily Metrics
             </h2>
             <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)', fontFamily: 'ui-monospace, monospace' }}>
-              Correct today's data or choose a past date to edit.
+              Correct today&apos;s data or choose a past date to edit.
             </p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:opacity-70 transition-opacity"
@@ -158,57 +150,6 @@ export default function DailyLogModal({
             )}
           </div>
 
-          {/* ── Confidence ── */}
-          <div>
-            <label className="block text-xs font-semibold mb-2"
-              style={{ color: 'var(--text-secondary)', fontFamily: 'ui-monospace, monospace', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              ⭐ Confidence Score — <span style={{ color: '#06b6d4' }}>{log.confidenceScore}%</span>
-            </label>
-            <div className="relative">
-              <input
-                type="range" min={0} max={100} value={log.confidenceScore}
-                onChange={e => setLog(p => ({
-                  ...p,
-                  confidenceScore: Number(e.target.value),
-                  confidenceLogged: true,
-                }))}
-                className="w-full h-2 rounded-full appearance-none cursor-pointer"
-                style={{
-                  background: `linear-gradient(to right, #06b6d4 ${log.confidenceScore}%, rgba(255,255,255,0.1) ${log.confidenceScore}%)`
-                }}
-              />
-            </div>
-            <div className="flex justify-between text-xs mt-1" style={{ color: 'var(--text-secondary)', fontFamily: 'ui-monospace, monospace' }}>
-              <span>0%</span><span>50%</span><span>100%</span>
-            </div>
-          </div>
-
-          {/* ── Mood ── */}
-          <div>
-            <label className="block text-xs font-semibold mb-2"
-              style={{ color: 'var(--text-secondary)', fontFamily: 'ui-monospace, monospace', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              😊 Mood
-            </label>
-            <div className="flex gap-2">
-              {MOODS.map(m => (
-                <button
-                  key={m.key}
-                  onClick={() => setLog(p => ({ ...p, mood: m.key, moodLogged: true }))}
-                  className="flex-1 flex flex-col items-center gap-1 py-2 rounded-xl border transition-all text-xs"
-                  style={{
-                    borderColor: log.mood === m.key ? '#06b6d4' : 'var(--border)',
-                    background: log.mood === m.key ? 'rgba(6,182,212,0.12)' : 'var(--bg-tertiary)',
-                    color: log.mood === m.key ? '#06b6d4' : 'var(--text-secondary)',
-                    fontFamily: 'ui-monospace, monospace',
-                  }}
-                >
-                  <span className="text-lg">{m.emoji}</span>
-                  <span>{m.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
           {/* ── Goals ── */}
           <div>
             <label className="block text-xs font-semibold mb-2"
@@ -239,24 +180,7 @@ export default function DailyLogModal({
                   />
                 </label>
               </div>
-              <div className="flex items-center gap-2 ml-auto">
-                <span className="text-xs" style={{ color: 'var(--text-secondary)', fontFamily: 'ui-monospace, monospace' }}>Daily target:</span>
-                <input
-                  type="number" min={0} max={100} step={1} value={log.goalsTotal}
-                  aria-label="Optional daily problem target"
-                  onChange={e => setLog(p => ({
-                    ...p,
-                    goalsTotal: Math.min(100, Math.max(0, Math.round(Number(e.target.value)))),
-                    goalTargetSet: true,
-                  }))}
-                  className="w-16 px-1 py-1 rounded-lg border text-xs text-center"
-                  style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border)', color: 'var(--text-primary)', fontFamily: 'ui-monospace, monospace', outline: 'none' }}
-                />
-              </div>
             </div>
-            <p className="mt-1 text-[10px]" style={{ color: 'var(--text-secondary)' }}>
-              Set the target to 0 if you do not want goal tracking.
-            </p>
           </div>
 
           {/* ── Topics ── */}
@@ -292,25 +216,6 @@ export default function DailyLogModal({
             />
           </div>
 
-          {/* ── Distractions ── */}
-          <div>
-            <label className="block text-xs font-semibold mb-2"
-              style={{ color: 'var(--text-secondary)', fontFamily: 'ui-monospace, monospace', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              📵 Distractions — <span style={{ color: '#f59e0b' }}>{log.distractions}</span>
-            </label>
-            <div className="flex gap-2">
-              <button onClick={() => setLog(p => ({ ...p, distractions: Math.max(0, p.distractions - 1) }))}
-                className="px-3 py-1.5 rounded-lg border text-sm transition-all hover:opacity-70"
-                style={{ borderColor: 'var(--border)', background: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>−</button>
-              <div className="flex-1 flex items-center justify-center rounded-lg border text-sm font-bold"
-                style={{ borderColor: 'var(--border)', background: 'var(--bg-tertiary)', color: 'var(--text-primary)', fontFamily: 'ui-monospace, monospace' }}>
-                {log.distractions}
-              </div>
-              <button onClick={() => setLog(p => ({ ...p, distractions: p.distractions + 1 }))}
-                className="px-3 py-1.5 rounded-lg border text-sm transition-all hover:opacity-70"
-                style={{ borderColor: 'var(--border)', background: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>+</button>
-            </div>
-          </div>
         </div>
 
         {/* Footer */}

@@ -33,9 +33,9 @@ A beautiful, production-ready personal preparation tracker for job switch prep â
 
 ## Metrics and automatic tracking
 
-Metrics are collected from normal study activity: completed focus timers record study time and topic when available, roadmap problem completions are counted once on their completion date, new notes are counted, and review ratings contribute to recall statistics. Confidence and mood are only included after you explicitly rate them.
+Metrics are collected from normal study activity: completed focus timers record study time and topic when available, roadmap problem completions are counted once on their completion date, new notes are counted, and review ratings contribute to recall statistics. The activity heatmap reflects those tracked events. The app does not infer subjective confidence or mood, or set personal daily targets.
 
-Use **Edit Metrics** on the Metrics page to correct study time or completed-problem counts, set an optional daily target, add topics, and enter or revise mood, confidence, and distractions for today or a past date. Metrics remain in local browser storage and can be exported as CSV.
+Use **Edit Metrics** on the Metrics page to correct study time or completed-problem counts and add topics for today or a past date. Metrics remain in local browser storage and can be exported as CSV.
 
 ## Setup
 

@@ -229,14 +229,10 @@ export function useMetrics() {
       'studyMinutes',
       'studySessions',
       'tasksCompleted',
-      'dailyTarget',
       'notes',
-      'confidence',
-      'mood',
       'reviews',
       'reviewRecallRate',
       'topics',
-      'distractions',
     ];
     const rows = state.dailyLogs.map(log => {
       const reviews = log.reviewEvents ?? [];
@@ -252,14 +248,10 @@ export function useMetrics() {
         log.totalStudyTime,
         log.sessions.length,
         getTasksCompleted(log),
-        log.goalsTotal || '',
         log.notesCreated,
-        log.confidenceLogged ? log.confidenceScore : '',
-        log.moodLogged ? log.mood : '',
         reviews.length,
         recallRate,
         topics,
-        log.distractions,
       ];
       return values.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',');
     });

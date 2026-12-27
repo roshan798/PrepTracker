@@ -1,26 +1,18 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { useMetrics } from '@/components/Metrics/metricsStore';
-import { formatMinutes } from '@/components/Metrics/helpers';
-import { DailyMetric, Mood } from '@/components/Metrics/types';
+import { formatMinutes, getTasksCompleted, getTrackedActivityCount, todayStr } from '@/components/Metrics/helpers';
+import { DailyMetric } from '@/components/Metrics/types';
 import styles from "../shared/metrics.module.css";
-import { getWeekDates, getWeekLabel } from '@/lib/utils';
+import { getWeekDates } from '@/lib/utils';
 import WeekSelector from './WeekSelector';
 import StatRow from './StatRow';
 import Delta from './Delta';
 import ChartTooltip from './ChartTooltip';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-
-const MOOD_EMOJI: Record<Mood, string> = {
-    great: '🚀', good: '😊', okay: '😐', tired: '😴', stressed: '😤'
-};
-
-const MOOD_COLORS: Record<Mood, string> = {
-    great: '#06b6d4', good: '#10b981', okay: '#f59e0b', tired: '#8b5cf6', stressed: '#ef4444',
-};
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -30,14 +22,14 @@ interface WeekSummary {
     logs: DailyMetric[];
     totalStudyMins: number;
     totalNotes: number;
-    avgConfidence: number;
-    goalsRate: number;
+    totalTasks: number;
+    totalSessions: number;
+    totalReviews: number;
+    reviewRecallRate: number | null;
     activeDays: number;
     bestDay: { date: string; mins: number } | null;
-    worstDay: { date: string; mins: number } | null;
-    dominantMood: Mood | null;
     topTopics: { name: string; count: number }[];
-    dailyData: { day: string; date: string; studyTime: number; confidence: number | null; goals: number | null }[];
+    dailyData: { day: string; date: string; studyTime: number; tasks: number; notes: number; reviews: number }[];
 }
 
 function computeWeek(allLogs: DailyMetric[], weeksAgo: number): WeekSummary {
@@ -46,37 +38,32 @@ function computeWeek(allLogs: DailyMetric[], weeksAgo: number): WeekSummary {
 
     const totalStudyMins = logs.reduce((s, l) => s + l.totalStudyTime, 0);
     const totalNotes = logs.reduce((s, l) => s + l.notesCreated, 0);
-    const activeDays = logs.filter(l => l.totalStudyTime > 0).length;
-
-    const avgConfidence = logs.length
-        ? Math.round(logs.reduce((s, l) => s + l.confidenceScore, 0) / logs.length)
-        : 0;
-
-    const goalsTotal = logs.reduce((s, l) => s + l.goalsTotal, 0);
-    const goalsCompleted = logs.reduce((s, l) => s + l.goalsCompleted, 0);
-    const goalsRate = goalsTotal > 0 ? Math.round((goalsCompleted / goalsTotal) * 100) : 0;
+    const totalTasks = logs.reduce((total, log) => total + getTasksCompleted(log), 0);
+    const totalSessions = logs.reduce((total, log) => total + log.sessions.length, 0);
+    const reviews = logs.flatMap(log => log.reviewEvents ?? []);
+    const successfulReviews = reviews.filter(review =>
+        review.rating === 'good' || review.rating === 'easy'
+    ).length;
+    const reviewRecallRate = reviews.length
+        ? Math.round((successfulReviews / reviews.length) * 100)
+        : null;
+    const totalReviews = reviews.length;
+    const activeDays = new Set(
+        logs.filter(log => getTrackedActivityCount(log) > 0).map(log => log.date)
+    ).size;
 
     const activeLogs = logs.filter(l => l.totalStudyTime > 0);
     const bestDayLog = activeLogs.length
         ? activeLogs.reduce((best, l) => l.totalStudyTime > best.totalStudyTime ? l : best)
         : null;
-    const worstDayLog = activeLogs.length > 1
-        ? activeLogs.reduce((worst, l) => l.totalStudyTime < worst.totalStudyTime ? l : worst)
-        : null;
-
     const bestDay = bestDayLog ? { date: bestDayLog.date, mins: bestDayLog.totalStudyTime } : null;
-    const worstDay = worstDayLog ? { date: worstDayLog.date, mins: worstDayLog.totalStudyTime } : null;
 
-    // dominant mood
-    const moodCount: Record<string, number> = {};
-    logs.forEach(l => { moodCount[l.mood] = (moodCount[l.mood] ?? 0) + 1; });
-    const dominantMood = Object.keys(moodCount).length
-        ? Object.entries(moodCount).sort((a, b) => b[1] - a[1])[0][0] as Mood
-        : null;
-
-    // top topics
+    // Topics are recorded from completed problems, reviews, and focus sessions.
     const topicMap: Record<string, number> = {};
-    logs.forEach(l => l.topicsCovered.forEach(t => { topicMap[t] = (topicMap[t] ?? 0) + 1; }));
+    logs.forEach(log => new Set([
+        ...log.topicsCovered,
+        ...(log.activityTopics ?? []),
+    ]).forEach(topic => { topicMap[topic] = (topicMap[topic] ?? 0) + 1; }));
     const topTopics = Object.entries(topicMap)
         .sort((a, b) => b[1] - a[1]).slice(0, 5)
         .map(([name, count]) => ({ name, count }));
@@ -89,12 +76,16 @@ function computeWeek(allLogs: DailyMetric[], weeksAgo: number): WeekSummary {
             day: DAY_NAMES[d.getDay()],
             date,
             studyTime: log?.totalStudyTime ?? 0,
-            confidence: log?.confidenceScore ?? null,
-            goals: log ? Math.round((log.goalsCompleted / Math.max(log.goalsTotal, 1)) * 100) : null,
+            tasks: log ? getTasksCompleted(log) : 0,
+            notes: log?.notesCreated ?? 0,
+            reviews: log?.reviewEvents?.length ?? 0,
         };
     });
 
-    return { dates, logs, totalStudyMins, totalNotes, avgConfidence, goalsRate, activeDays, bestDay, worstDay, dominantMood, topTopics, dailyData };
+    return {
+        dates, logs, totalStudyMins, totalNotes, totalTasks, totalSessions, totalReviews,
+        reviewRecallRate, activeDays, bestDay, topTopics, dailyData,
+    };
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -114,7 +105,7 @@ export default function WeeklyReport() {
         );
     }
 
-    const hasData = current.logs.length > 0;
+    const hasData = current.logs.some(log => getTrackedActivityCount(log) > 0);
 
     return (
         <div className={`${styles['metrics-root']} p-5 md:p-8 max-w-5xl mx-auto`}>
@@ -139,38 +130,37 @@ export default function WeeklyReport() {
                     <div className={styles['empty-state']}>
                         <span className={styles['empty-state-icon']}>📋</span>
                         <p className={styles['empty-state-title']}>No data for this week</p>
-                        <p className={styles['empty-state-sub']}>Log your study sessions in Metrics to see weekly reports here.</p>
+                        <p className={styles['empty-state-sub']}>Complete a focus timer, roadmap problem, review, or note to start building your weekly report.</p>
                     </div>
                 </div>
             ) : (
                 <div className="space-y-5">
 
-                    {/* ── Grade Card ── */}
+                    {/* ── Weekly activity summary ── */}
                     <div style={{
                         background: 'linear-gradient(135deg, color-mix(in srgb, var(--accent-cyan) 9%, transparent), color-mix(in srgb, var(--accent-violet) 7%, transparent))',
                         border: '1px solid var(--border)', borderRadius: 20, padding: 28,
                         display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center',
                     }}>
-                        {/* Grade */}
+                        {/* Active days */}
                         <div style={{ textAlign: 'center', minWidth: 80 }}>
                             <div style={{
-                                fontSize: 56, fontWeight: 900, fontFamily: 'var(--font-syne), sans-serif', lineHeight: 1,
-                                color: current.goalsRate >= 80 ? '#10b981' : current.goalsRate >= 50 ? '#f59e0b' : '#ef4444',
+                                fontSize: 48, fontWeight: 900, fontFamily: 'var(--font-syne), sans-serif', lineHeight: 1,
+                                color: '#06b6d4',
                             }}>
-                                {current.goalsRate >= 80 ? 'A' : current.goalsRate >= 60 ? 'B' : current.goalsRate >= 40 ? 'C' : 'D'}
+                                {current.activeDays}/7
                             </div>
                             <div style={{ fontSize: 10, color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace', textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 4 }}>
-                                Week Grade
+                                active days
                             </div>
                         </div>
 
                         <div style={{ flex: 1, minWidth: 200 }}>
                             <div style={{ fontSize: 16, fontWeight: 700, fontFamily: 'var(--font-syne), sans-serif', color: 'var(--text-primary)', marginBottom: 6 }}>
-                                {current.activeDays}/7 active days
-                                {current.dominantMood && <span style={{ marginLeft: 8 }}>{MOOD_EMOJI[current.dominantMood]}</span>}
+                                This week&apos;s study activity
                             </div>
                             <div style={{ fontSize: 12, color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace', lineHeight: 1.6 }}>
-                                {formatMinutes(current.totalStudyMins)} studied · {current.totalNotes} notes · {current.avgConfidence}% avg confidence
+                                {formatMinutes(current.totalStudyMins)} studied · {current.totalTasks} tasks · {current.totalNotes} notes
                             </div>
                             {current.bestDay && (
                                 <div style={{ fontSize: 11, color: '#10b981', fontFamily: 'JetBrains Mono, monospace', marginTop: 6 }}>
@@ -180,7 +170,7 @@ export default function WeeklyReport() {
                         </div>
 
                         {/* vs last week */}
-                        {prev.logs.length > 0 && (
+                        {prev.logs.some(log => getTrackedActivityCount(log) > 0) && (
                             <div style={{
                                 padding: '12px 16px', borderRadius: 12,
                                 background: 'var(--bg-secondary)', border: '1px solid var(--border)',
@@ -192,8 +182,8 @@ export default function WeeklyReport() {
                                 <div className="space-y-1">
                                     {[
                                         { label: 'Study time', cur: current.totalStudyMins, pre: prev.totalStudyMins },
+                                        { label: 'Tasks', cur: current.totalTasks, pre: prev.totalTasks },
                                         { label: 'Notes', cur: current.totalNotes, pre: prev.totalNotes },
-                                        { label: 'Goals%', cur: current.goalsRate, pre: prev.goalsRate },
                                     ].map(row => (
                                         <div key={row.label} className="flex items-center justify-between gap-3">
                                             <span style={{ fontSize: 10, color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace' }}>{row.label}</span>
@@ -206,11 +196,12 @@ export default function WeeklyReport() {
                     </div>
 
                     {/* ── Stat Grid ── */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                         <StatRow icon="⏱" label="Study Time" value={formatMinutes(current.totalStudyMins)} accent="#06b6d4" />
+                        <StatRow icon="✅" label="Tasks Completed" value={String(current.totalTasks)} accent="#10b981" />
+                        <StatRow icon="⏲" label="Focus Sessions" value={String(current.totalSessions)} accent="#0ea5e9" />
                         <StatRow icon="📝" label="Notes Created" value={String(current.totalNotes)} accent="#8b5cf6" />
-                        <StatRow icon="⭐" label="Avg Confidence" value={`${current.avgConfidence}%`} accent="#f59e0b" />
-                        <StatRow icon="🎯" label="Goals Rate" value={`${current.goalsRate}%`} accent="#10b981" />
+                        <StatRow icon="🧠" label="Reviews" value={current.reviewRecallRate === null ? '0' : `${current.totalReviews} (${current.reviewRecallRate}%)`} accent="#f59e0b" />
                     </div>
 
                     {/* ── Daily Study Time Bar Chart ── */}
@@ -234,18 +225,18 @@ export default function WeeklyReport() {
                         </ResponsiveContainer>
                     </div>
 
-                    {/* ── Confidence Trend ── */}
+                    {/* ── Completed tasks and topics ── */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <div className={styles['metrics-card']}>
-                            <div className={styles['metrics-card-title']}>⭐ Daily Confidence</div>
+                            <div className={styles['metrics-card-title']}>✅ Completed Tasks</div>
                             <ResponsiveContainer width="100%" height={150}>
-                                <LineChart data={current.dailyData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+                                <BarChart data={current.dailyData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                                     <XAxis dataKey="day" tick={{ fontSize: 11, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace' }} tickLine={false} axisLine={false} />
-                                    <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace' }} tickLine={false} axisLine={false} />
-                                    <Tooltip content={<ChartTooltip unit="%" />} />
-                                    <Line type="monotone" dataKey="confidence" stroke="#f59e0b" strokeWidth={2} dot={{ fill: '#f59e0b', r: 3 }} connectNulls />
-                                </LineChart>
+                                    <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace' }} tickLine={false} axisLine={false} />
+                                    <Tooltip content={<ChartTooltip />} />
+                                    <Bar dataKey="tasks" fill="#10b981" radius={[4, 4, 0, 0]} />
+                                </BarChart>
                             </ResponsiveContainer>
                         </div>
 
@@ -281,21 +272,20 @@ export default function WeeklyReport() {
                     <div className={styles['metrics-card']}>
                         <div className={styles['metrics-card-title']}>📅 Day by Day Breakdown</div>
                         <div className="space-y-2">
-                            {current.dailyData.map((d, i) => {
+                            {current.dailyData.map(d => {
                                 const log = current.logs.find(l => l.date === d.date);
-                                const isToday = d.date === new Date().toISOString().split('T')[0];
+                                const isToday = d.date === todayStr();
                                 return (
                                     <div key={d.date} style={{
                                         display: 'flex', alignItems: 'center', gap: 12,
                                         padding: '10px 14px', borderRadius: 10,
                                         background: isToday ? 'rgba(6,182,212,0.06)' : 'var(--bg-tertiary)',
                                         border: `1px solid ${isToday ? 'rgba(6,182,212,0.3)' : 'var(--border)'}`,
-                                        opacity: d.studyTime === 0 && !isToday ? 0.5 : 1,
+                                        opacity: (!log || getTrackedActivityCount(log) === 0) && !isToday ? 0.5 : 1,
                                     }}>
                                         <div style={{ width: 36, fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: isToday ? '#06b6d4' : 'var(--text-secondary)', fontWeight: isToday ? 700 : 400 }}>
                                             {d.day}{isToday ? ' ·' : ''}
                                         </div>
-                                        <div style={{ fontSize: 14 }}>{log ? MOOD_EMOJI[log.mood] : '—'}</div>
                                         <div className="flex-1">
                                             {d.studyTime > 0 ? (
                                                 <div style={{ height: 4, background: 'rgba(255,255,255,0.06)', borderRadius: 2 }}>
@@ -305,66 +295,20 @@ export default function WeeklyReport() {
                                                     }} />
                                                 </div>
                                             ) : (
-                                                <div style={{ fontSize: 10, color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace' }}>no session</div>
+                                                <div style={{ fontSize: 10, color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace' }}>no focus time</div>
                                             )}
                                         </div>
                                         <div style={{ fontSize: 12, color: '#06b6d4', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, width: 44, textAlign: 'right' }}>
                                             {d.studyTime > 0 ? formatMinutes(d.studyTime) : '—'}
                                         </div>
-                                        <div style={{ fontSize: 11, color: '#f59e0b', fontFamily: 'JetBrains Mono, monospace', width: 36, textAlign: 'right' }}>
-                                            {d.confidence ? `${d.confidence}%` : '—'}
-                                        </div>
-                                        <div style={{ fontSize: 11, color: '#10b981', fontFamily: 'JetBrains Mono, monospace', width: 36, textAlign: 'right' }}>
-                                            {log ? `${log.goalsCompleted}/${log.goalsTotal}` : '—'}
+                                        <div className="text-right" style={{ fontSize: 10, color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace', minWidth: 118 }}>
+                                            {d.tasks} tasks · {d.notes} notes · {d.reviews} reviews
                                         </div>
                                     </div>
                                 );
                             })}
                         </div>
-                        {/* Legend */}
-                        <div className="flex gap-4 mt-3" style={{ paddingLeft: 4 }}>
-                            {[['⏱', '#06b6d4', 'Time'], ['⭐', '#f59e0b', 'Confidence'], ['🎯', '#10b981', 'Goals']].map(([icon, color, label]) => (
-                                <div key={label} className="flex items-center gap-1">
-                                    <span style={{ fontSize: 11 }}>{icon}</span>
-                                    <span style={{ fontSize: 10, color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace' }}>{label}</span>
-                                </div>
-                            ))}
-                        </div>
                     </div>
-
-                    {/* ── Mood Summary ── */}
-                    {current.logs.length > 0 && (
-                        <div className={styles['metrics-card']}>
-                            <div className={styles['metrics-card-title']}>😊 Mood This Week</div>
-                            <div className="flex gap-3 flex-wrap">
-                                {current.logs.map(log => (
-                                    <div key={log.id} style={{
-                                        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
-                                        padding: '10px 14px', borderRadius: 12,
-                                        background: 'var(--bg-tertiary)', border: `1px solid ${MOOD_COLORS[log.mood]}30`,
-                                    }}>
-                                        <span style={{ fontSize: 22 }}>{MOOD_EMOJI[log.mood]}</span>
-                                        <span style={{ fontSize: 10, color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace' }}>
-                                            {new Date(log.date).toLocaleDateString('en-US', { weekday: 'short' })}
-                                        </span>
-                                    </div>
-                                ))}
-                                {current.dominantMood && (
-                                    <div style={{
-                                        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                                        gap: 4, padding: '10px 14px', borderRadius: 12, marginLeft: 'auto',
-                                        background: `${MOOD_COLORS[current.dominantMood]}12`,
-                                        border: `1px solid ${MOOD_COLORS[current.dominantMood]}30`,
-                                    }}>
-                                        <span style={{ fontSize: 10, color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace', textTransform: 'uppercase', letterSpacing: '0.06em' }}>dominant</span>
-                                        <span style={{ fontSize: 13, fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, color: MOOD_COLORS[current.dominantMood], textTransform: 'capitalize' }}>
-                                            {MOOD_EMOJI[current.dominantMood]} {current.dominantMood}
-                                        </span>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    )}
 
                 </div>
             )}

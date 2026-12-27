@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import dynamic from 'next/dynamic';
-import { patchTodayMetric } from '@/lib/store/metrics';
+import { useMetrics } from '@/components/Metrics/metricsStore';
 import styles from './Notes.module.css';
 
 const MarkdownPreview = dynamic(() => import('./MarkdownPreview'), {
@@ -33,6 +33,7 @@ interface NoteEditorProps {
 }
 
 export default function NoteEditor({ initialValue = '', placeholder, onSave, onCancel, onDraftChange, isEdit, fillAvailableSpace }: NoteEditorProps) {
+    const { recordNoteCreated } = useMetrics();
     const [text, setText] = useState(initialValue);
     const [tab, setTab] = useState<'write' | 'preview'>('write');
     const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -45,14 +46,7 @@ export default function NoteEditor({ initialValue = '', placeholder, onSave, onC
         const trimmed = text.trim();
         if (!trimmed) return;
         if (!isEdit) {
-            try {
-                patchTodayMetric(log => ({
-                    ...log,
-                    notesCreated: log.notesCreated + 1,
-                }));
-            } catch (error) {
-                console.error('Failed to record the created note in study metrics:', error);
-            }
+            recordNoteCreated();
         }
         onSave(trimmed);
     };

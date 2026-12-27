@@ -54,15 +54,11 @@ export interface MetricsState {
 export interface PeriodSummary {
   totalStudyMinutes: number;
   notesCreated: number;
-  avgConfidence: number;
-  confidenceSampleCount: number;
-  goalsCompletionRate: number | null;
   tasksCompleted: number;
   studySessions: number;
   averageSessionMinutes: number;
   reviewCount: number;
   recallRate: number | null;
   topTopics: { name: string; count: number; minutes: number }[];
-  moodDistribution: Record<Mood, number>;
   streak: number;
 }

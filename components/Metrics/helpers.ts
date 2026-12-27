@@ -177,12 +177,7 @@ export function normalizeMetricsState(value: unknown): MetricsState {
 
 export function getStudyStreak(logs: DailyMetric[]): number {
     const studyDates = new Set(logs
-        .filter(log =>
-            log.totalStudyTime > 0 ||
-            getTasksCompleted(log) > 0 ||
-            log.notesCreated > 0 ||
-            (log.reviewEvents?.length ?? 0) > 0
-        )
+        .filter(log => getTrackedActivityCount(log) > 0)
         .map(log => log.date));
     const cursor = new Date();
     cursor.setHours(0, 0, 0, 0);
@@ -201,6 +196,13 @@ export function getStudyStreak(logs: DailyMetric[]): number {
 
 export function getTasksCompleted(log: DailyMetric): number {
     return Math.max(0, log.goalsCompleted + (log.tasksCompletedAdjustment ?? 0));
+}
+
+export function getTrackedActivityCount(log: DailyMetric): number {
+    return getTasksCompleted(log) +
+        log.notesCreated +
+        (log.reviewEvents?.length ?? 0) +
+        Math.max(log.sessions.length, log.totalStudyTime > 0 ? 1 : 0);
 }
 
 export function getGamificationStats(roadmaps: Roadmap[], logs: DailyMetric[]) {
@@ -240,15 +242,7 @@ export function computeSummary(logs: DailyMetric[], dates: string[]): PeriodSumm
         0,
     );
     const notesCreated = relevant.reduce((s, l) => s + l.notesCreated, 0);
-    const confidenceLogs = relevant.filter(log => log.confidenceLogged);
-    const avgConfidence = confidenceLogs.length
-        ? Math.round(confidenceLogs.reduce((s, l) => s + l.confidenceScore, 0) / confidenceLogs.length)
-        : 0;
-    const goalsTotal = relevant.reduce((s, l) => s + Math.max(0, l.goalsTotal), 0);
     const goalsCompleted = relevant.reduce((s, l) => s + getTasksCompleted(l), 0);
-    const goalsCompletionRate = goalsTotal > 0
-        ? Math.min(100, Math.round((goalsCompleted / goalsTotal) * 100))
-        : null;
 
     const topicMap = new Map<string, { count: number; minutes: number }>();
     relevant.forEach(log => {
@@ -278,18 +272,11 @@ export function computeSummary(logs: DailyMetric[], dates: string[]): PeriodSumm
     ).length;
     const studySessions = relevant.reduce((total, log) => total + log.sessions.length, 0);
 
-    // mood distribution
-    const moodDistribution: Record<Mood, number> = { great: 0, good: 0, okay: 0, tired: 0, stressed: 0 };
-    relevant.filter(log => log.moodLogged).forEach(l => { moodDistribution[l.mood]++; });
-
     const streak = getStudyStreak(logs);
 
     return {
         totalStudyMinutes,
         notesCreated,
-        avgConfidence,
-        confidenceSampleCount: confidenceLogs.length,
-        goalsCompletionRate,
         tasksCompleted: goalsCompleted,
         studySessions,
         averageSessionMinutes: studySessions ? Math.round(sessionMinutes / studySessions) : 0,
@@ -298,7 +285,6 @@ export function computeSummary(logs: DailyMetric[], dates: string[]): PeriodSumm
             ? Math.round((successfulReviews / reviewEvents.length) * 100)
             : null,
         topTopics,
-        moodDistribution,
         streak,
     };
 }
